@@ -15,7 +15,6 @@
     --green: #1f8a5b; --green-bg: #e4f1e9; --red: #b23a2e;
     --line: rgba(9,46,54,0.12); --line-2: rgba(9,46,54,0.07);
     --sidebar-w: 244px; --radius: 14px;
-    --lift: 0 18px 44px rgba(9,46,54,0.08);
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; }
@@ -36,7 +35,7 @@
   .nav-section:first-child { margin-top: 0; }
   .nav-item { display: flex; align-items: center; gap: 11px; width: 100%; text-align: left; border: none; background: none;
     padding: 9px 10px; border-radius: 9px; font-size: 14px; font-weight: 500; color: var(--seaweed-70); cursor: pointer;
-    font-family: inherit; text-decoration: none; border-left: 3px solid transparent; transition: background .12s ease, color .12s ease; }
+    font-family: inherit; border-left: 3px solid transparent; transition: background .12s ease, color .12s ease; }
   .nav-item svg { width: 17px; height: 17px; flex: none; color: var(--seaweed-70); }
   .nav-item:hover { background: var(--foam-2); color: var(--seaweed); }
   .nav-item.active { background: var(--foam-2); color: var(--seaweed); font-weight: 600; border-left-color: var(--yellow); }
@@ -124,27 +123,10 @@
     font-size: 14px; background: #fff; color: var(--seaweed); font-family: inherit; }
   .field textarea { min-height: 92px; resize: vertical; }
   .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(255,192,63,0.26); }
-  .field-hint { display: block; color: var(--muted); font-size: 11.5px; line-height: 1.5; margin: -2px 0 8px; }
-  .program-picker { display: grid; gap: 8px; }
-  .program-picker .program-search { padding-left: 36px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23697774' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") no-repeat 12px center; }
-  .program-results { max-height: 290px; overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; background: #fff; box-shadow: 0 12px 28px rgba(9,46,54,.12); padding: 6px; }
-  .program-results[hidden] { display: none; }
-  .program-result-group { padding: 8px 10px 4px; color: var(--muted); font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
-  .program-result { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 0; border-radius: 8px; padding: 10px; background: transparent; color: var(--seaweed); font: inherit; text-align: left; cursor: pointer; }
-  .program-result:hover, .program-result:focus { outline: none; background: var(--foam-2); }
-  .program-result small { flex: none; color: var(--muted); font-size: 11px; }
-  .program-no-results { padding: 12px 10px; color: var(--muted); font-size: 12px; line-height: 1.5; }
-  .program-picker-note { color: var(--muted); font-size: 11.5px; line-height: 1.4; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
   .check { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font-size: 13px; cursor: pointer; user-select: none; background: #fff; }
   .check input { width: auto; margin: 0; accent-color: var(--seaweed); }
   .check:has(input:checked) { border-color: var(--yellow); background: #fffdf6; }
-  .choice-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
-  .choice-grid .check { border-radius: 10px; min-height: 44px; padding: 9px 12px; transition: background .14s ease, border-color .14s ease, transform .14s ease; }
-  .choice-grid .check:hover { border-color: rgba(9,46,54,.28); transform: translateY(-1px); }
-  .money-input { position: relative; }
-  .money-input::before { content: '$'; position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--seaweed-70); font-weight: 600; z-index: 1; }
-  .money-input input { padding-left: 29px; }
   .outletqty { display: flex; flex-direction: column; gap: 8px; }
   .oq-row { display: flex; align-items: center; gap: 10px; }
   .oq-row .oq-name { flex: 1; justify-content: flex-start; }
@@ -155,41 +137,14 @@
   .btn.secondary:hover { background: var(--foam-2); opacity: 1; }
 
   .table-controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
-  .track-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 22px; margin-bottom: 24px; }
-  .track-heading .welcome-sub { margin-bottom: 0; }
-  .track-submit::before { content: '+'; margin-right: 8px; font-size: 17px; font-weight: 400; line-height: 0; }
-  .table-toolbar { background: rgba(255,255,255,.82); border: 1px solid var(--line); border-radius: 13px; padding: 10px;
-    box-shadow: 0 8px 24px rgba(9,46,54,.05); backdrop-filter: blur(8px); }
   .table-controls input[type=search], .table-controls select { padding: 10px 13px; border: 1px solid var(--line); border-radius: 9px; font-size: 14px; background: #fff; font-family: inherit; color: var(--seaweed); }
   .table-controls input[type=search] { flex: 1; min-width: 220px; }
-  .table-context { display: flex; align-items: center; gap: 8px; margin: 3px 2px 12px; color: var(--muted); font-size: 11.5px; }
-  .table-context::before { content: ''; width: 22px; height: 3px; border-radius: 99px; background: var(--yellow); }
-  .request-table-shell { position: relative; background: var(--white); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: var(--lift); }
-  .request-table-shell::before { content: ''; display: block; height: 3px; background: linear-gradient(90deg, var(--yellow) 0 22%, var(--seaweed) 22% 100%); }
-  .request-table-scroll { overflow-x: auto; }
-  .request-table-shell table { min-width: 780px; table-layout: fixed; }
-  .request-table-shell .col-request { width: 29%; }
-  .request-table-shell .col-status { width: 155px; }
-  .request-table-shell .col-details { width: auto; }
-  .request-table-shell .col-due { width: 132px; }
   table { width: 100%; border-collapse: collapse; }
-  thead th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--seaweed-70); padding: 14px 16px; border-bottom: 1px solid var(--line); font-weight: 700; background: #eef2ef; white-space: nowrap; }
-  tbody tr { background: var(--white); transition: background .14s ease, box-shadow .14s ease; }
-  tbody td { padding: 15px 16px; border-bottom: 1px solid var(--line-2); font-size: 13.5px; vertical-align: middle; }
-  .request-table-shell tbody td:last-child { white-space: nowrap; }
-  tbody tr:last-child td { border-bottom: 0; }
-  tbody tr:hover { background: #fffaf0; box-shadow: inset 4px 0 0 var(--yellow); }
+  thead th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 13px 16px; border-bottom: 1px solid var(--line); font-weight: 700; background: var(--foam); }
+  tbody td { padding: 14px 16px; border-bottom: 1px solid var(--line-2); font-size: 14px; vertical-align: top; }
+  tbody tr:hover { background: var(--foam); }
   tbody td a { color: var(--seaweed); text-decoration: none; font-weight: 600; }
-  tbody td a:hover { color: var(--ocean); text-decoration: none; }
-  .request-name { display: inline; font-size: 14px; line-height: 1.45; }
-  .request-detail-grid { display: grid; grid-template-columns: repeat(3, minmax(84px, 1fr)); gap: 10px 16px; }
-  .request-detail { min-width: 0; }
-  .request-detail-label { display: block; margin-bottom: 2px; color: var(--muted); font-size: 9.5px; font-weight: 700; letter-spacing: .055em; line-height: 1.25; text-transform: uppercase; }
-  .request-detail-value { display: block; overflow: hidden; color: var(--seaweed); font-size: 12.5px; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
-  .request-detail-empty { color: var(--muted); font-size: 12px; }
-  .request-due { color: var(--seaweed); font-size: 12.5px; font-weight: 500; white-space: nowrap; }
-  .request-table-shell tbody td:first-child a::after { content: '↗'; display: inline-block; margin-left: 7px; color: var(--muted); opacity: 0; transform: translate(-3px, 2px); transition: opacity .14s ease, transform .14s ease; }
-  .request-table-shell tbody tr:hover td:first-child a::after { opacity: 1; transform: translate(0, 0); }
+  tbody td a:hover { color: var(--ocean); text-decoration: underline; }
   .load-more-wrap { padding: 16px; text-align: center; }
 
   .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px); background: var(--seaweed); color: var(--foam); padding: 13px 22px; border-radius: 11px; font-size: 14px; font-weight: 500; opacity: 0; pointer-events: none; transition: all .25s ease; z-index: 50; max-width: 90vw; }
@@ -201,27 +156,9 @@
     .kpis { grid-template-columns: repeat(2, 1fr); }
     .two-col { grid-template-columns: 1fr; }
     .cat-picker { grid-template-columns: repeat(2, 1fr); }
-    .choice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .grid2 { grid-template-columns: 1fr; }
     .sidebar { position: fixed; z-index: 20; box-shadow: 0 10px 40px rgba(0,0,0,.18); }
     .app-shell:not(.nav-open) .sidebar { display: none; }
-    .request-detail-grid { grid-template-columns: repeat(2, minmax(90px, 1fr)); }
-  }
-  @media (max-width: 680px) {
-    .track-heading { align-items: stretch; flex-direction: column; gap: 14px; }
-    .track-heading .track-submit { width: 100%; }
-    .request-table-scroll { overflow: visible; }
-    .request-table-shell { background: transparent; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
-    .request-table-shell table { min-width: 0; }
-    .request-table-shell thead { display: none; }
-    .request-table-shell tbody { display: grid; gap: 12px; }
-    .request-table-shell tbody tr { display: grid; grid-template-columns: 1fr auto; gap: 12px 14px; padding: 16px; border: 1px solid var(--line); border-radius: 13px; box-shadow: 0 8px 22px rgba(9,46,54,.05); }
-    .request-table-shell tbody td { padding: 0; border: 0; }
-    .request-table-shell .request-primary { align-self: center; }
-    .request-table-shell .request-status { justify-self: end; }
-    .request-table-shell .request-details { grid-column: 1 / -1; padding-top: 12px; border-top: 1px solid var(--line-2); }
-    .request-table-shell .request-due-cell { grid-column: 1 / -1; }
-    .request-table-shell .request-due-cell::before { content: attr(data-label); margin-right: 7px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
   }
 </style>
 </head>
@@ -301,7 +238,6 @@
         <p class="welcome-sub">Choose a category, then fill in the details</p>
         <div class="cat-picker" id="cat-picker"></div>
         <div class="card-block"><form id="request-form" autocomplete="off"></form></div>
-        <div class="card-block" id="submission-success" hidden style="margin-top:14px;background:var(--green-bg);border-color:rgba(31,138,91,.25)"></div>
       </section>
 
       <section class="view" id="view-myrequests">
@@ -316,20 +252,15 @@
       </section>
 
       <section class="view" id="view-track">
-        <div class="track-heading">
-          <div><h1 class="welcome serif" id="track-title" style="font-size:28px">Requests</h1>
-            <p class="welcome-sub">Search, filter, and review submitted requests</p></div>
-          <button class="btn track-submit" id="track-submit">Submit Request</button>
-        </div>
-        <div class="table-controls table-toolbar">
-          <input type="search" id="track-search" placeholder="Search request name…" />
-          <input type="search" id="track-requester" placeholder="Filter by requester email…" />
+        <h1 class="welcome serif" id="track-title" style="font-size:28px">Requests</h1>
+        <p class="welcome-sub">Search, filter, and review submitted requests</p>
+        <div class="table-controls">
+          <input type="search" id="track-search" placeholder="Search by name…" />
           <select id="track-status"><option value="">All statuses</option></select>
           <button class="btn secondary" id="track-refresh">Refresh</button>
         </div>
-        <div class="table-context"><span id="track-result-count">Loading request queue…</span></div>
-        <div class="request-table-shell">
-          <div class="request-table-scroll"><table><thead id="track-thead"></thead><tbody id="track-tbody"></tbody></table></div>
+        <div class="card-block" style="padding:0">
+          <table><thead id="track-thead"></thead><tbody id="track-tbody"></tbody></table>
           <div class="load-more-wrap" id="track-loadmore-wrap" style="display:none"><button class="btn secondary" id="track-loadmore">Load more</button></div>
         </div>
       </section>
@@ -364,12 +295,7 @@ function getRole() {
   if (r) { try { localStorage.setItem('rh_role', r); } catch (e) {} return r; }  // resync cached key
   try { return localStorage.getItem('rh_role') === 'admin' ? 'admin' : 'requester'; } catch (e) { return 'requester'; }
 }
-function signOut() {
-  try { localStorage.removeItem('rh_token'); localStorage.removeItem('rh_email'); localStorage.removeItem('rh_role'); } catch (e) {}
-  // Clear the legacy Request Hub cookie on this domain first; the local
-  // endpoint then clears the shared Launch Hub cookie and returns here.
-  location.replace('/api/signout');
-}
+function signOut() { try { localStorage.removeItem('rh_token'); localStorage.removeItem('rh_email'); localStorage.removeItem('rh_role'); } catch (e) {} location.replace('/'); }
 if (!getToken()) location.replace('/');
 const ROLE = getRole();
 
@@ -396,51 +322,27 @@ const CATEGORY_ICON = { procurement: 'cart', uniform: 'shirt', creative: 'palett
 // Display order across the Hub (cat picker, quick actions, nav, dashboard chart).
 const CATEGORY_ORDER = ['creative', 'procurement', 'print', 'uniform', 'beo', 'general'];
 
-const TEAMS = ['Sales','Front Office','Rooms','F&B','Pool & Beach','Engineering','Housekeeping','Marketing','Ownership','Brand','Guest Services'];
-const OUTLETS = ['Campaigns','The Sunny','Julene','Citrus Shack','Lovebirds','Sandbar','Newport Room','Pool / Beach','Rooms / E-commerce','Lobby','Porte Cochere'];
-// Physical area or department. Must stay identical to canonical.areas in
-// lib/integration-contract.cjs and to the Monday dropdown labels — the Launch
-// Hub groups on this value across every request board.
-const AREAS = ['Property-wide','Social / Content','Guest Services','Front Office','Lobby','Elevator','Elevator / Vestibule','Lovebirds','Lovebirds Habitat','Pool & Beach','Citrus Shack','Julene','Knook','Engineering','Guestrooms','Corridors','HR','Housekeeping','Sales','Merchandise','Minibar / IRD'];
-
+const TEAMS = ['Sales','Front Office','Rooms','F&B','Pool & Beach','Engineering','Marketing','Ownership','Brand'];
 const CATEGORIES = {
   procurement: { label: 'Procurement', fields: [
     { key: 'name', label: 'Request Title', type: 'text', required: true },
     { key: 'team', label: 'Team', type: 'select', options: TEAMS, required: true },
-    { key: 'area', label: 'Area / Department', type: 'select', options: AREAS, required: true,
-      hint: 'The area or department this is for. This is how it shows up in the launch views.' },
-    { key: 'outlet', label: 'Outlet / Campaign', type: 'select', options: OUTLETS, required: true },
-    { key: 'procurementOwnerId', label: 'Procurement Owner', type: 'owner', required: true,
-      hint: 'The person responsible for sourcing, ordering, and delivery follow-through.' },
-    { key: 'programItemId', label: 'What opening or program does this support?', type: 'program', full: true },
+    { key: 'outlet', label: 'Outlet', type: 'select', options: ['Lovebirds','Julene','Citrus Shack','Sandbar','Misc.'], showIf: { field: 'team', equals: 'F&B' }, required: true },
     { key: 'itemDescription', label: "Item / What's needed", type: 'text' },
     { key: 'quantity', label: 'Quantity', type: 'number' },
     { key: 'vendor', label: 'Vendor', type: 'text' },
-    { key: 'estimateBasis', label: 'Estimate Basis', type: 'select', required: true,
-      options: ['Approved Budget','Vendor Quote','Internal Estimate','Planning Allowance','Estimate Needed'],
-      hint: 'Choose the best description of the amount. Use Estimate Needed only when no credible planning amount is available.' },
-    { key: 'workingCostEstimate', label: 'Working Cost Estimate', type: 'currency', required: true, min: '0.01',
-      showIf: { field: 'estimateBasis', oneOf: ['Approved Budget','Vendor Quote','Internal Estimate','Planning Allowance'] },
-      hint: 'Enter the best current total in USD. An approved budget is not required; use a reasonable planning allowance when necessary. Do not enter $0.' },
-    { key: 'dueDate', label: 'Need on Property Date', type: 'date', required: true,
-      hint: 'The latest date the item must be delivered and ready to use.' },
+    { key: 'budget', label: 'Budget', type: 'text' },
+    { key: 'dueDate', label: 'Due Date', type: 'date', required: true },
     { key: 'requesterEmail', label: 'Requester Email', type: 'email', required: true },
     { key: 'ccEmail', label: 'Also Notify (optional)', type: 'email', hint: "Another person to CC on updates" },
-    { key: 'files', label: 'Supporting Documents (optional)', type: 'file', full: true,
-      hint: 'Upload quotes, proposals, specifications, order forms, or other supporting documents. Files will appear on the Monday item. Maximum 3 MB total.' },
     { key: 'notes', label: 'Notes', type: 'textarea', full: true },
   ] },
   uniform: { label: 'Uniform', fields: [
     { key: 'name', label: 'Request Title', type: 'text', required: true },
     { key: 'team', label: 'Team', type: 'select', options: TEAMS, required: true },
-    { key: 'area', label: 'Area / Department', type: 'select', options: AREAS, required: true,
-      hint: 'The area or department this is for. This is how it shows up in the launch views.' },
-    { key: 'outlet', label: 'Outlet / Campaign (if applicable)', type: 'select', options: OUTLETS },
-    { key: 'programItemId', label: 'What opening or program does this support?', type: 'program', full: true },
     { key: 'uniformType', label: 'Uniform Type', type: 'select', options: ['Outerwear (jacket, vest, coat)','Shirt/Blouse','Pants/Skirt','T-shirt','Polo','Accessories (tie, scarf, hat)','Footwear','Other'] },
     { key: 'quantity', label: 'Quantity', type: 'number' },
-    { key: 'dueDate', label: 'Requested Completion Date', type: 'date', required: true },
-    { key: 'liveOrOnPropertyDate', label: 'Live / On Property Date (if different)', type: 'date' },
+    { key: 'dueDate', label: 'Due Date', type: 'date', required: true },
     { key: 'requesterEmail', label: 'Requester Email', type: 'email', required: true },
     { key: 'ccEmail', label: 'Also Notify (optional)', type: 'email', hint: "Another person to CC on updates" },
     { key: 'sizeRequirements', label: 'Size Requirements', type: 'textarea', full: true },
@@ -448,23 +350,9 @@ const CATEGORIES = {
     { key: 'notes', label: 'Notes', type: 'textarea', full: true },
   ] },
   creative: { label: 'Creative', fields: [
-    { key: 'contentType', label: 'Content Type', type: 'select', options: ['Graphic Design','Property / Place Design','Photography','Videography','Social Media','Business Card','Copywriting','Deck','Other'] },
+    { key: 'contentType', label: 'Content Type', type: 'select', options: ['Graphic Design','Photography','Videography','Social Media','Business Card','Copywriting','Deck','Other'] },
     { key: 'name', label: 'Project Name', type: 'text', required: true, hideIf: { field: 'contentType', equals: 'Business Card' } },
-    { key: 'team', label: 'Team', type: 'select', options: TEAMS, required: true },
-    { key: 'area', label: 'Area / Department', type: 'select', options: AREAS, required: true,
-      hint: 'The area or department this is for. This is how it shows up in the launch views.' },
-    { key: 'outlet', label: 'Outlet / Campaign (if applicable)', type: 'select', options: OUTLETS },
-    { key: 'programItemId', label: 'What opening or program does this support?', type: 'program', full: true },
-    { key: 'intendedUsage', label: 'Where will the photos or video be used?', type: 'multiselect',
-      options: ['Website','Organic Social','Paid Social / Advertising','Email','Print','PR / Press','On Property','Other'],
-      showIf: { field: 'contentType', oneOf: ['Photography','Videography'] }, required: true, full: true,
-      hint: 'Select every channel this shoot needs to support.' },
-    { key: 'photographerVideographer', label: 'Photographer / Videographer (optional)', type: 'text',
-      showIf: { field: 'contentType', oneOf: ['Photography','Videography'] },
-      hint: 'Leave blank if the creative team should recommend someone.' },
-    { key: 'estimatedBudget', label: 'Estimated Budget', type: 'currency',
-      showIf: { field: 'contentType', oneOf: ['Photography','Videography'] }, required: true,
-      hint: 'Enter the available production budget in USD.' },
+    { key: 'team', label: 'Team', type: 'select', options: TEAMS, required: true, hideIf: { field: 'contentType', equals: 'Business Card' } },
     { key: 'socialPostDate', label: 'Date to Post', type: 'date', showIf: { field: 'contentType', equals: 'Social Media' }, required: true },
     { key: 'cardholderName', label: 'Full Name (as printed on the card)', type: 'text', showIf: { field: 'contentType', equals: 'Business Card' }, required: true },
     { key: 'personRequesting', label: 'Person Requesting', type: 'text', showIf: { field: 'contentType', equals: 'Business Card' }, required: true },
@@ -473,57 +361,38 @@ const CATEGORIES = {
     { key: 'cardEmail', label: 'Email Address (printed on the card)', type: 'email', showIf: { field: 'contentType', equals: 'Business Card' }, required: true },
     { key: 'directPhone', label: 'Direct Phone Number', type: 'tel', showIf: { field: 'contentType', equals: 'Business Card' }, required: true },
     { key: 'mobilePhone', label: 'Mobile Phone Number (optional)', type: 'tel', showIf: { field: 'contentType', equals: 'Business Card' } },
-    { key: 'requestedCompletionDate', label: 'Requested Completion Date', type: 'date', showIf: { field: 'contentType', equals: 'Business Card' }, required: true },
     { key: 'email', label: 'Your Email Address', type: 'email', required: true },
     { key: 'ccEmail', label: 'Also Notify (optional)', type: 'email', hint: "Another person to CC on updates", hideIf: { field: 'contentType', equals: 'Business Card' } },
     { key: 'idealDueDate', label: 'Ideal Due Date', type: 'date', required: true, hideIf: { field: 'contentType', equals: 'Business Card' } },
-    { key: 'liveOrOnPropertyDate', label: 'Live / On Property Date (if different)', type: 'date' },
     { key: 'projectDescription', label: 'Project Description', type: 'textarea', full: true, required: true, hideIf: { field: 'contentType', equals: 'Business Card' } },
     { key: 'requiresProcurement', label: 'Requires procurement?', type: 'select', options: ['No','Yes'], required: true, hideIf: { field: 'contentType', equals: 'Business Card' } },
-    { key: 'procurementOwnerId', label: 'Procurement Owner', type: 'owner', required: true,
-      showIf: { field: 'requiresProcurement', equals: 'Yes' },
-      hint: 'The person responsible for sourcing, ordering, and delivery follow-through.' },
     { key: 'procurementNotes', label: 'What needs to be procured?', type: 'textarea', full: true, showIf: { field: 'requiresProcurement', equals: 'Yes' } },
     { key: 'procurementQuantity', label: 'Quantity', type: 'number', showIf: { field: 'requiresProcurement', equals: 'Yes' } },
     { key: 'procurementVendor', label: 'Vendor', type: 'text', showIf: { field: 'requiresProcurement', equals: 'Yes' } },
-    { key: 'procurementEstimateBasis', label: 'Estimate Basis', type: 'select', required: true,
-      options: ['Approved Budget','Vendor Quote','Internal Estimate','Planning Allowance','Estimate Needed'],
-      showIf: { field: 'requiresProcurement', equals: 'Yes' },
-      hint: 'Choose the best description of the procurement amount. Use Estimate Needed only when no credible planning amount is available.' },
-    { key: 'procurementWorkingCostEstimate', label: 'Working Cost Estimate', type: 'currency', required: true, min: '0.01',
-      showIf: { field: 'requiresProcurement', equals: 'Yes' }, hideIf: { field: 'procurementEstimateBasis', equals: 'Estimate Needed' },
-      hint: 'Enter the best current total in USD. An approved budget is not required; use a reasonable planning allowance when necessary. Do not enter $0.' },
+    { key: 'procurementBudget', label: 'Budget', type: 'text', showIf: { field: 'requiresProcurement', equals: 'Yes' } },
     { key: 'referenceLinks', label: 'Reference Links (paste URLs, one per line — best for large files)', type: 'textarea', full: true, hideIf: { field: 'contentType', equals: 'Business Card' } },
     { key: 'files', label: 'Reference Files (images or PDFs, ~3 MB total)', type: 'file', full: true, hideIf: { field: 'contentType', equals: 'Business Card' } },
   ] },
   print: { label: 'Print', autoName: true, fields: [
     { key: 'team', label: 'Team', type: 'select', options: TEAMS, required: true },
-    { key: 'area', label: 'Area / Department', type: 'select', options: AREAS, required: true,
-      hint: 'The area or department this is for. This is how it shows up in the launch views.' },
-    { key: 'outlet', label: 'Primary Outlet / Campaign (if applicable)', type: 'select', options: OUTLETS },
-    { key: 'programItemId', label: 'What opening or program does this support?', type: 'program', full: true },
     { key: 'printType', label: 'Type', type: 'select', options: ['Menus','Other'], required: true },
-    { key: 'outletQuantities', label: 'Menus by outlet — check each outlet and enter a quantity', type: 'outletqty',
-      options: ['Julene (breakfast)','Julene (bar)','Citrus Shack','Lovebirds','Sandbar'], showIf: { field: 'printType', equals: 'Menus' }, required: true, full: true },
+    { key: 'outletQuantities', label: 'Menus by outlet and menu — check each item and enter a quantity', type: 'outletqty',
+      options: ['Julene — Breakfast menus','Julene — Cocktail menus','Julene — Dinner menus','Julene — Bar bites menus','Julene — Dessert menus','Citrus Shack','Lovebirds','Sandbar'], showIf: { field: 'printType', equals: 'Menus' }, required: true, full: true },
     { key: 'details', label: 'What do you need printed?', type: 'textarea', full: true, showIf: { field: 'printType', equals: 'Other' }, required: true },
     { key: 'quantity', label: 'Quantity needed', type: 'number', showIf: { field: 'printType', equals: 'Other' }, required: true },
     { key: 'requesterName', label: 'Requester Name', type: 'text' },
     { key: 'requesterEmail', label: 'Requester Email', type: 'email', required: true },
     { key: 'ccEmail', label: 'Also Notify (optional)', type: 'email', hint: "Another person to CC on updates" },
-    { key: 'neededBy', label: 'Requested Completion Date', type: 'date', required: true },
-    { key: 'liveOrOnPropertyDate', label: 'Live / On Property Date (if different)', type: 'date' },
+    { key: 'neededBy', label: 'Needed By', type: 'date', required: true },
   ] },
   beo: { label: 'Banquet Event Order', autoName: true,
     note: 'Please submit BEO requests by Friday at 10am for the BEO package that goes out the following Monday at 3pm.',
     fields: [
     { key: 'team', label: 'Team', type: 'select', options: TEAMS, required: true },
-    { key: 'outlet', label: 'Outlet / Campaign (if applicable)', type: 'select', options: OUTLETS },
-    { key: 'programItemId', label: 'What opening or program does this support?', type: 'program', full: true },
     { key: 'requesterEmail', label: 'Requester Email', type: 'email', required: true },
     { key: 'contact', label: 'Contact', type: 'text', required: true },
     { key: 'eventName', label: 'Event Name', type: 'text', required: true },
     { key: 'eventDate', label: 'Date', type: 'date', required: true },
-    { key: 'requestedCompletionDate', label: 'Requested Completion Date', type: 'date', required: true },
     { key: 'location', label: 'Location of Event', type: 'text', required: true },
     { key: 'guestCount', label: 'Guest Count', type: 'number', required: true },
     { key: 'startTime', label: 'Event Start Time', type: 'text', required: true },
@@ -540,22 +409,17 @@ const CATEGORIES = {
   general: { label: 'Other', fields: [
     { key: 'name', label: 'What do you need?', type: 'text', required: true },
     { key: 'team', label: 'Team', type: 'select', options: TEAMS, required: true },
-    { key: 'area', label: 'Area / Department', type: 'select', options: AREAS, required: true,
-      hint: 'The area or department this is for. This is how it shows up in the launch views.' },
-    { key: 'outlet', label: 'Outlet / Campaign (if applicable)', type: 'select', options: OUTLETS },
-    { key: 'programItemId', label: 'What opening or program does this support?', type: 'program', full: true },
     { key: 'requesterEmail', label: 'Requester Email', type: 'email', required: true },
     { key: 'ccEmail', label: 'Also Notify (optional)', type: 'email', hint: "Another person to CC on updates" },
     { key: 'details', label: 'Describe your request or question', type: 'textarea', full: true, required: true },
-    { key: 'dueDate', label: 'Requested Completion Date', type: 'date', required: true },
-    { key: 'liveOrOnPropertyDate', label: 'Live / On Property Date (if different)', type: 'date' },
+    { key: 'dueDate', label: 'Needed By', type: 'date', required: true },
   ] },
 };
 
 const COLUMN_LABELS = {
-  color_mm3ym1pj: 'Status', dropdown_mm57gkn3: 'Team', dropdown_mm5znnsw: 'Area', email_mm57tjxr: 'Requested By', dropdown_mm5rm01q: 'Outlet', numeric_mm3yee8z: 'Quantity', numeric_mm5r88qe: 'Working Cost Estimate', dropdown_mm5yhppt: 'Estimate Basis', date_mm3yn5hj: 'Due Date',
+  color_mm3ym1pj: 'Status', dropdown_mm57gkn3: 'Team', email_mm57tjxr: 'Requested By', dropdown_mm5rm01q: 'Outlet', numeric_mm3yee8z: 'Quantity', date_mm3yn5hj: 'Due Date',
   color_mm3yma9j: 'Status', dropdown_mm3y16t7: 'Uniform Type', dropdown_mm57xa91: 'Team', email_mm57fky2: 'Requested By', numeric_mm3ygc6y: 'Quantity', date_mm3y77nq: 'Due Date',
-  color_mm57d4mj: 'Status', dropdown_mm57r0h9: 'Content Type', dropdown_mm575bmp: 'Team', email_mm57jmf2: 'Requester Email', date_mm57j8b: 'Ideal Due Date',
+  color_mm57d4mj: 'Status', dropdown_mm57r0h9: 'Content Type', dropdown_mm575bmp: 'Team', email_mm57jmf2: 'Requested By', date_mm57j8b: 'Ideal Due Date',
   color_mm57d28j: 'Status', color_mm57egma: 'Print Type', dropdown_mm57k4ha: 'Team', email_mm57r2z6: 'Requested By', dropdown_mm57yjtk: 'Outlet(s)', numeric_mm57rqaq: 'Quantity', date_mm57f4h4: 'Needed By',
   color_mm09fjad: 'Status', dropdown_mm58q4be: 'Team', email_mm58rj16: 'Requested By', date_mm58gm0p: 'Event Date', multi_selectoxjp1hu4: 'Type of Event', short_textimp5o09l: 'Guest Count', short_textgjvu15x0: 'Location',
   color_mm3ztet1: 'Status', dropdown_mm58xgxs: 'Team', email_mm58xcf0: 'Requested By', date_mm3z4zk3: 'Due Date',
@@ -698,9 +562,6 @@ NAV.forEach(n => {
   b.addEventListener('click', () => { navTo(n); document.getElementById('shell').classList.remove('nav-open'); });
   sideNav.appendChild(b);
 });
-const launchSection = document.createElement('div'); launchSection.className = 'nav-section'; launchSection.textContent = 'Launch'; sideNav.appendChild(launchSection);
-const launchLink = document.createElement('a'); launchLink.className = 'nav-item'; launchLink.href = 'https://launchcalendar.lemonadehospitality.com/app#?view=requests'; launchLink.target = '_blank'; launchLink.rel = 'noopener';
-launchLink.innerHTML = ICONS.dashboard + '<span>Open Launch Hub</span>'; sideNav.appendChild(launchLink);
 document.getElementById('nav-toggle').addEventListener('click', () => {
   const shell = document.getElementById('shell');
   if (window.matchMedia('(max-width: 900px)').matches) shell.classList.toggle('nav-open'); else shell.classList.toggle('collapsed');
@@ -713,7 +574,7 @@ function navTo(n) {
   else if (n.view === 'submit') { setActiveNav('submit'); showView('submit'); document.getElementById('view-title').textContent = 'Submit Request'; if (n.cat) selectCategory(n.cat); }
   else if (n.view === 'track') { setActiveNav(n.cat); showView('track'); document.getElementById('view-title').textContent = CATEGORIES[n.cat].label;
     document.getElementById('track-title').textContent = CATEGORIES[n.cat].label + ' requests'; currentTrackCat = n.cat;
-    document.getElementById('track-search').value = n.q || ''; document.getElementById('track-requester').value = ''; document.getElementById('track-status').value = ''; loadTrack(n.cat, true); }
+    document.getElementById('track-search').value = ''; document.getElementById('track-status').value = ''; loadTrack(n.cat, true); }
 }
 
 // ---- Dashboard ----
@@ -873,134 +734,22 @@ CATEGORY_ORDER.forEach((key) => { const cfg = CATEGORIES[key];
 
 // ---- Submit ----
 let currentCat = 'creative';
-const pendingSubmissionIds = {};
-let PROGRAMS = [];
-let PROGRAMS_LOADED = false;
-let PROCUREMENT_OWNERS = [];
-let PROCUREMENT_OWNERS_LOADED = false;
-function newRequestId() {
-  if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
-    const r = Math.random() * 16 | 0, v = c === 'x' ? r : (r & 3 | 8);
-    return v.toString(16);
-  });
-}
 const catPicker = document.getElementById('cat-picker');
 CATEGORY_ORDER.forEach((key) => { const cfg = CATEGORIES[key];
   const b = document.createElement('button'); b.className = 'cat-card' + (key === currentCat ? ' active' : ''); b.dataset.cat = key;
   b.innerHTML = ICONS[CATEGORY_ICON[key]] + '<span class="c-name">' + cfg.label + '</span>';
   b.addEventListener('click', () => selectCategory(key)); catPicker.appendChild(b);
 });
-function selectCategory(key) {
-  currentCat = key;
-  document.getElementById('submission-success').hidden = true;
-  catPicker.querySelectorAll('.cat-card').forEach(x => x.classList.toggle('active', x.dataset.cat === key));
-  renderForm();
-}
+function selectCategory(key) { currentCat = key; catPicker.querySelectorAll('.cat-card').forEach(x => x.classList.toggle('active', x.dataset.cat === key)); renderForm(); }
 function fieldControl(f) {
   const req = f.required ? ' required' : '';
-  if (f.type === 'program') {
-    const disabled = PROGRAMS_LOADED ? '' : ' disabled';
-    const resultsId = 'program-results-'+f.key;
-    return '<div class="program-picker"><input type="search" class="program-search" placeholder="Start typing an opening or program…" aria-label="Search openings and programs" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="'+resultsId+'" autocomplete="off"'+disabled+' />'
-      + '<input type="hidden" name="'+f.key+'" value="" />'
-      + '<div class="program-results" id="'+resultsId+'" role="listbox" hidden></div>'
-      + '<span class="program-picker-note">Optional. Every item marked Milestone on the Launch board is searchable here.</span></div>';
-  }
-  if (f.type === 'owner') {
-    const disabled = PROCUREMENT_OWNERS_LOADED ? '' : ' disabled';
-    const emptyLabel = PROCUREMENT_OWNERS_LOADED && !PROCUREMENT_OWNERS.length ? 'No owners available — refresh the page' : '— Select owner —';
-    return '<select name="'+f.key+'"'+req+disabled+'><option value="">'+esc(emptyLabel)+'</option>'
-      + PROCUREMENT_OWNERS.map(owner => '<option value="'+esc(owner.id)+'">'+esc(owner.name)+(owner.email ? ' — '+esc(owner.email) : '')+'</option>').join('')
-      + '</select>';
-  }
   if (f.type === 'select') return '<select name="'+f.key+'"'+req+'><option value="">— Select —</option>' + f.options.map(o => '<option value="'+esc(o)+'">'+esc(o)+'</option>').join('') + '</select>';
-  if (f.type === 'multiselect') return '<div class="choice-grid">' + f.options.map(o =>
-    '<label class="check"><input type="checkbox" name="'+f.key+'" value="'+esc(o)+'" /> <span>'+esc(o)+'</span></label>').join('') + '</div>';
-  if (f.type === 'currency') return '<div class="money-input"><input type="number" name="'+f.key+'" min="'+esc(f.min || '0')+'" step="0.01" inputmode="decimal"'+req+' /></div>';
   if (f.type === 'outletqty') return '<div class="outletqty">' + f.options.map(o =>
     '<div class="oq-row"><label class="check oq-name"><input type="checkbox" data-oq-check="'+esc(o)+'" /> '+esc(o)+'</label>'
     + '<input type="number" min="1" step="1" inputmode="numeric" data-oq-qty="'+esc(o)+'" placeholder="Qty" class="oq-qty" /></div>').join('') + '</div>';
   if (f.type === 'file') return '<input type="file" name="'+f.key+'" multiple />';
   if (f.type === 'textarea') return '<textarea name="'+f.key+'"'+req+'></textarea>';
   return '<input type="'+f.type+'" name="'+f.key+'"'+req+' />';
-}
-function programOptionLabel(program) {
-  const end = program.timelineEnd || program.liveDate || program.dueDate || '';
-  return program.title + (end ? ' — ' + formatProgramDate(end) : '');
-}
-function formatProgramDate(value) {
-  if (!value) return '';
-  const date = new Date(value + 'T12:00:00');
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-}
-function programResultsHtml(programs) {
-  if (!programs.length) return '<div class="program-no-results">No milestone matches that search. Confirm the item’s Type is set to Milestone on the Launch board.</div>';
-  const groups = new Map();
-  programs.forEach(program => {
-    const group = program.groupTitle || 'Other';
-    if (!groups.has(group)) groups.set(group, []);
-    groups.get(group).push(program);
-  });
-  let html = '';
-  groups.forEach((items, group) => {
-    html += '<div class="program-result-group">'+esc(group)+'</div>' + items.map(program => {
-      const date = program.timelineEnd || program.liveDate || program.dueDate || '';
-      return '<button type="button" class="program-result" role="option" data-program-id="'+esc(program.id)+'"><span>'+esc(program.title)+'</span>'
-        + (date ? '<small>'+esc(formatProgramDate(date))+'</small>' : '')+'</button>';
-    }).join('');
-  });
-  return html;
-}
-function bindProgramPickers(form) {
-  form.querySelectorAll('.program-picker').forEach(picker => {
-    const search = picker.querySelector('.program-search');
-    const valueInput = picker.querySelector('input[type="hidden"][name]');
-    const results = picker.querySelector('.program-results');
-    if (!search || !valueInput || !results) return;
-    const showResults = () => {
-      const query = search.value.trim().toLowerCase();
-      const filtered = !query ? PROGRAMS : PROGRAMS.filter(program =>
-        [program.title, program.groupTitle, program.role].some(value => String(value || '').toLowerCase().includes(query)));
-      results.innerHTML = programResultsHtml(filtered);
-      results.hidden = false;
-      search.setAttribute('aria-expanded', 'true');
-    };
-    const hideResults = () => { results.hidden = true; search.setAttribute('aria-expanded', 'false'); };
-    search.addEventListener('focus', showResults);
-    search.addEventListener('input', () => { valueInput.value = ''; showResults(); });
-    search.addEventListener('keydown', event => { if (event.key === 'Escape') hideResults(); });
-    search.addEventListener('blur', () => setTimeout(hideResults, 160));
-    results.addEventListener('click', event => {
-      const button = event.target.closest('[data-program-id]');
-      if (!button) return;
-      const program = PROGRAMS.find(item => item.id === String(button.dataset.programId));
-      if (!program) return;
-      valueInput.value = program.id;
-      search.value = programOptionLabel(program);
-      hideResults();
-    });
-  });
-}
-async function loadPrograms() {
-  try {
-    const result = await callApi({ action: 'list-programs' });
-    PROGRAMS = result.programs || [];
-  } catch (error) {
-    PROGRAMS = [];
-    toast('Programs could not be loaded: ' + error.message, true);
-  }
-  PROGRAMS_LOADED = true;
-}
-async function loadProcurementOwners() {
-  try {
-    const result = await callApi({ action: 'list-procurement-owners' });
-    PROCUREMENT_OWNERS = result.owners || [];
-  } catch (error) {
-    PROCUREMENT_OWNERS = [];
-    toast('Procurement owners could not be loaded: ' + error.message, true);
-  }
-  PROCUREMENT_OWNERS_LOADED = true;
 }
 function renderForm() {
   const cfg = CATEGORIES[currentCat]; const form = document.getElementById('request-form');
@@ -1009,9 +758,9 @@ function renderForm() {
   cfg.fields.forEach(f => {
     const full = f.full || f.type === 'textarea' || f.type === 'outletqty';
     const wrapStyle = (full ? 'grid-column:1 / -1;' : '') + (f.showIf ? 'display:none;' : '');
-    let cond = f.showIf ? ' data-showif-field="'+f.showIf.field+'"' + (f.showIf.oneOf ? ' data-showif-values="'+esc(f.showIf.oneOf.join('|'))+'"' : ' data-showif-eq="'+esc(f.showIf.equals)+'"') : '';
+    let cond = f.showIf ? ' data-showif-field="'+f.showIf.field+'" data-showif-eq="'+esc(f.showIf.equals)+'"' : '';
     if (f.hideIf) cond += ' data-hideif-field="'+f.hideIf.field+'" data-hideif-eq="'+esc(f.hideIf.equals)+'"';
-    html += '<div class="field" data-key="'+f.key+'"'+cond+' style="'+wrapStyle+'"><label>'+esc(f.label)+(f.required?' <span class="req">*</span>':'')+'</label>'+(f.hint?'<span class="field-hint">'+esc(f.hint)+'</span>':'')+fieldControl(f)+'</div>';
+    html += '<div class="field" data-key="'+f.key+'"'+cond+' style="'+wrapStyle+'"><label>'+esc(f.label)+(f.required?' <span class="req">*</span>':'')+'</label>'+fieldControl(f)+'</div>';
   });
   html += '</div><div style="margin-top:6px"><button type="submit" class="btn" id="submit-btn">Submit '+esc(cfg.label)+' Request</button></div>';
   form.innerHTML = html;
@@ -1028,7 +777,6 @@ function renderForm() {
     }
   });
   form.querySelectorAll('select[name]').forEach(sel => sel.addEventListener('change', applyConditions));
-  bindProgramPickers(form);
   applyConditions();
 }
 function applyConditions() {
@@ -1036,11 +784,7 @@ function applyConditions() {
   form.querySelectorAll('.field[data-showif-field], .field[data-hideif-field]').forEach(el => {
     let show = true;
     const sf = el.getAttribute('data-showif-field');
-    if (sf) {
-      const c = form.querySelector('[name="'+sf+'"]');
-      const values = (el.getAttribute('data-showif-values') || '').split('|').filter(Boolean);
-      show = show && !!(c && (values.length ? values.includes(c.value) : c.value === el.getAttribute('data-showif-eq')));
-    }
+    if (sf) { const c = form.querySelector('[name="'+sf+'"]'); show = show && !!(c && c.value === el.getAttribute('data-showif-eq')); }
     const hf = el.getAttribute('data-hideif-field');
     if (hf) { const c = form.querySelector('[name="'+hf+'"]'); show = show && !(c && c.value === el.getAttribute('data-hideif-eq')); }
     el.style.display = show ? '' : 'none';
@@ -1086,9 +830,6 @@ document.getElementById('request-form').addEventListener('submit', async (e) => 
         else if (qty !== '' && Number(qty) > 0) oq[outlet] = qty;
       });
       if (Object.keys(oq).length) fields[f.key] = oq;
-    } else if (f.type === 'multiselect') {
-      const selected = Array.from(wrap.querySelectorAll('input[name="'+f.key+'"]:checked')).map(el => el.value);
-      if (selected.length) fields[f.key] = selected;
     } else if (f.type === 'file') { /* handled after validation (async read) */
     } else { const el = wrap.querySelector('[name="'+f.key+'"]'); if (el && String(el.value).trim() !== '') fields[f.key] = el.value; }
   });
@@ -1102,15 +843,6 @@ document.getElementById('request-form').addEventListener('submit', async (e) => 
   // Business card: the item name is the cardholder's full name (the Project Name field is hidden).
   if (currentCat === 'creative' && fields.contentType === 'Business Card' && fields.cardholderName) fields.name = fields.cardholderName;
   if (!fields.name) { toast('Please add a title.', true); return; }
-  if (fields.programItemId) {
-    const program = PROGRAMS.find(item => item.id === String(fields.programItemId));
-    if (!program) { toast('Refresh and choose a current Program / Initiative.', true); return; }
-    fields.programTitle = program.title;
-    fields.programUrl = program.url;
-  }
-  if (!pendingSubmissionIds[currentCat]) pendingSubmissionIds[currentCat] = newRequestId();
-  fields.requestId = pendingSubmissionIds[currentCat];
-  fields.requestFamilyId = pendingSubmissionIds[currentCat];
 
   // Read any uploaded files to base64, with a size cap (Vercel ~4.5MB request limit).
   const fileField = cfg.fields.find((f) => f.type === 'file');
@@ -1119,102 +851,57 @@ document.getElementById('request-form').addEventListener('submit', async (e) => 
     const input = fwrap ? fwrap.querySelector('input[type=file]') : null;
     const chosen = input && input.files ? Array.from(input.files) : [];
     let sum = 0; chosen.forEach((f) => { sum += f.size; });
-    if (sum > 3 * 1024 * 1024) { toast('Attached files exceed the 3 MB total limit. For larger files, add a share link in the Notes field.', true); return; }
+    if (sum > 3 * 1024 * 1024) { toast('Attached files total too much (~3 MB max). Use the Reference Links field for large files.', true); return; }
     if (chosen.length) { btn.disabled = true; btn.textContent = 'Uploading…'; fields.files = await Promise.all(chosen.map(readFileB64)); }
   }
 
   btn.disabled = true; btn.textContent = 'Submitting…';
   try {
     const res = await callApi({ action: 'create-routed-request', category: currentCat, fields });
-    const partial = res.syncState === 'partial';
-    toast(partial
-      ? 'Request created. A connected handoff needs one retry.'
-      : 'Sent to ' + res.board + ' → ' + res.itemName + (res.filesAttached ? ' · ' + res.filesAttached + ' file(s) attached' : '') + (res.socialUrl ? ' · social post created' : '') + (res.emailSent ? ' · confirmation emailed' : ''), partial);
-    if (!partial) {
-      delete pendingSubmissionIds[currentCat];
-      renderForm();
-    }
-    const success = document.getElementById('submission-success');
-    success.hidden = false;
-    success.innerHTML = '<strong style="display:block;margin-bottom:6px">' + esc(partial ? 'Request saved — retry the connected handoff' : 'Request received') + '</strong>'
-      + '<span style="display:block;color:var(--muted);font-size:12.5px;margin-bottom:12px">' + esc(partial ? 'Your main request is safe. Submit the same form again; the Request ID prevents duplicates.' : 'Track progress here, or review launch impact in Launch Hub.') + '</span>'
-      + '<a class="btn secondary" href="' + esc(res.requestHubUrl || '/app?view=myrequests') + '">Track request</a> '
-      + '<a class="btn secondary" href="' + esc(res.launchHubUrl || 'https://launchcalendar.lemonadehospitality.com/app?view=requests') + '">Open Launch Hub</a>';
+    toast('Sent to ' + res.board + ' → ' + res.itemName + (res.filesAttached ? ' · ' + res.filesAttached + ' file(s) attached' : '') + (res.socialUrl ? ' · social post created' : '') + (res.emailSent ? ' · confirmation emailed' : ''));
+    renderForm();
   } catch (err) { toast('Submit failed: ' + err.message, true); }
-  finally { const b = document.getElementById('submit-btn'); if (b) { b.disabled = false; b.textContent = pendingSubmissionIds[currentCat] ? 'Retry ' + cfg.label + ' Sync' : 'Submit ' + cfg.label + ' Request'; } }
+  finally { const b = document.getElementById('submit-btn'); if (b) { b.disabled = false; b.textContent = 'Submit ' + cfg.label + ' Request'; } }
 });
 
 // ---- Track ----
-let currentTrackCat = 'procurement'; let trackCursor = null; let trackLoadedFilter = { search:'', requester:'', apiStatus:'', activeOnly:true }; let trackStatusBuiltFor = null;
+let currentTrackCat = 'procurement'; let trackCursor = null; let trackLoadedFilter = { search:'', apiStatus:'', activeOnly:true }; let trackStatusBuiltFor = null;
 document.getElementById('track-refresh').addEventListener('click', () => loadTrack(currentTrackCat, true));
-document.getElementById('track-submit').addEventListener('click', () => navTo({ view: 'submit', cat: currentTrackCat }));
 let searchDebounce;
 document.getElementById('track-search').addEventListener('input', () => { clearTimeout(searchDebounce); searchDebounce = setTimeout(() => loadTrack(currentTrackCat, true), 350); });
-document.getElementById('track-requester').addEventListener('input', () => { clearTimeout(searchDebounce); searchDebounce = setTimeout(() => loadTrack(currentTrackCat, true), 350); });
 document.getElementById('track-status').addEventListener('change', () => loadTrack(currentTrackCat, true));
 document.getElementById('track-loadmore').addEventListener('click', () => loadTrack(currentTrackCat, false));
 function buildStatusFilter(cat) { const sel = document.getElementById('track-status'); sel.innerHTML = '<option value="">Active only</option><option value="__all">All statuses</option>' + (STATUS_OPTIONS[cat]||[]).map(o => '<option value="'+esc(o)+'">'+esc(o)+'</option>').join(''); }
-function formatTrackValue(columnId, value) {
-  const label = COLUMN_LABELS[columnId] || columnId;
-  if (EMAIL_RE.test(value)) return prettyName(value);
-  if (/cost|budget|estimate/i.test(label) && /^-?\d+(\.\d+)?$/.test(String(value))) {
-    return Number(value).toLocaleString(undefined, { style: 'currency', currency: 'USD' });
-  }
-  if (/date|due|needed by/i.test(label) && /^\d{4}-\d{2}-\d{2}/.test(String(value))) return fmtDate(String(value).slice(0, 10));
-  return value;
-}
 async function loadTrack(cat, reset) {
-  const thead = document.getElementById('track-thead'); const tbody = document.getElementById('track-tbody'); const lmWrap = document.getElementById('track-loadmore-wrap'); const resultCount = document.getElementById('track-result-count');
+  const thead = document.getElementById('track-thead'); const tbody = document.getElementById('track-tbody'); const lmWrap = document.getElementById('track-loadmore-wrap');
   if (reset && trackStatusBuiltFor !== cat) { buildStatusFilter(cat); trackStatusBuiltFor = cat; }
   const search = document.getElementById('track-search').value.trim();
-  const requester = document.getElementById('track-requester').value.trim();
   const statusSel = document.getElementById('track-status').value;
   const activeOnly = statusSel === '';                                    // default view hides done
   const apiStatus = (statusSel && statusSel !== '__all') ? statusSel : ''; // '' or '__all' → no status query
-  if (reset) { trackCursor = null; trackLoadedFilter = { search, requester, apiStatus, activeOnly }; tbody.innerHTML = '<tr><td colspan="6"><div class="loading">Loading…</div></td></tr>'; lmWrap.style.display = 'none'; resultCount.textContent = 'Loading request queue…'; }
+  if (reset) { trackCursor = null; trackLoadedFilter = { search, apiStatus, activeOnly }; tbody.innerHTML = '<tr><td colspan="6"><div class="loading">Loading…</div></td></tr>'; lmWrap.style.display = 'none'; }
   try {
-    const res = await callApi({ action: 'list-board-items', category: cat, search: trackLoadedFilter.search || undefined, requester: trackLoadedFilter.requester || undefined, status: trackLoadedFilter.apiStatus || undefined, cursor: reset ? undefined : trackCursor, limit: trackLoadedFilter.activeOnly ? 100 : 25 });
+    const res = await callApi({ action: 'list-board-items', category: cat, search: trackLoadedFilter.search || undefined, status: trackLoadedFilter.apiStatus || undefined, cursor: reset ? undefined : trackCursor, limit: trackLoadedFilter.activeOnly ? 100 : 25 });
     const cols = res.columns;
-    const dateCol = [...cols].reverse().find(c => /date|due|needed by/i.test(COLUMN_LABELS[c] || '')) || '';
-    const dateLabel = dateCol ? (COLUMN_LABELS[dateCol] || 'Due date') : 'Due date';
-    const detailCols = cols.filter(c => c !== res.statusColumn && c !== dateCol && COLUMN_LABELS[c] !== 'Status');
-    thead.innerHTML = '<tr><th class="col-request">Request</th><th class="col-status">Status</th><th class="col-details">Details</th><th class="col-due">'+esc(dateLabel)+'</th></tr>';
+    thead.innerHTML = '<tr><th>Name</th>' + cols.map(c => '<th>'+esc(COLUMN_LABELS[c] || c)+'</th>').join('') + '</tr>';
     let items = res.items;
     if (trackLoadedFilter.activeOnly) items = items.filter(it => !isDoneStatus(it.status));
-    resultCount.textContent = items.length + (items.length === 1 ? ' request shown' : ' requests shown') + (res.hasMore ? ' · more available' : '');
     const rowsHtml = items.map(it => {
-      const status = it.status || '';
-      const statusStyle = statusColor(status, cat);
-      const details = detailCols.map(c => {
-        const raw = it.columns[c] || '';
-        if (!raw) return '';
-        return '<span class="request-detail"><span class="request-detail-label">'+esc(COLUMN_LABELS[c] || c)+'</span>'
-          + '<span class="request-detail-value" title="'+esc(raw)+'">'+esc(formatTrackValue(c, raw))+'</span></span>';
-      }).filter(Boolean).join('');
-      const dueRaw = dateCol ? (it.columns[dateCol] || '') : '';
-      return '<tr><td class="request-primary"><a class="request-name" href="'+esc(it.url)+'" target="_blank" rel="noopener">'+esc(it.name)+'</a></td>'
-        + '<td class="request-status">'+(status ? '<span class="status-pill" style="background:'+statusStyle.bg+';color:'+statusStyle.fg+'">'+esc(status)+'</span>' : '')+'</td>'
-        + '<td class="request-details"><div class="request-detail-grid">'+(details || '<span class="request-detail-empty">No additional details</span>')+'</div></td>'
-        + '<td class="request-due-cell" data-label="'+esc(dateLabel)+'"><span class="request-due">'+esc(dueRaw ? formatTrackValue(dateCol, dueRaw) : '—')+'</span></td></tr>';
+      const tds = cols.map(c => { const val = it.columns[c] || '';
+        if (c === res.statusColumn || COLUMN_LABELS[c] === 'Status') { if (!val) return '<td></td>'; const col = statusColor(val, cat); return '<td><span class="status-pill" style="background:'+col.bg+';color:'+col.fg+'">'+esc(val)+'</span></td>'; }
+        if (EMAIL_RE.test(val)) return '<td title="'+esc(val)+'">'+esc(prettyName(val))+'</td>';
+        return '<td>'+esc(val)+'</td>'; }).join('');
+      return '<tr><td><a href="'+esc(it.url)+'" target="_blank" rel="noopener">'+esc(it.name)+'</a></td>'+tds+'</tr>';
     }).join('');
     if (reset) tbody.innerHTML = rowsHtml || '<tr><td colspan="'+(cols.length+1)+'"><div class="empty">'+(trackLoadedFilter.activeOnly ? 'No active requests.' : 'No matching requests.')+'</div></td></tr>';
     else tbody.insertAdjacentHTML('beforeend', rowsHtml);
     trackCursor = res.nextCursor; lmWrap.style.display = res.hasMore ? 'block' : 'none';
-  } catch (e) { tbody.innerHTML = '<tr><td colspan="6"><div class="empty">Could not load: '+esc(e.message)+'</div></td></tr>'; lmWrap.style.display = 'none'; resultCount.textContent = 'Request queue needs attention'; }
+  } catch (e) { tbody.innerHTML = '<tr><td colspan="6"><div class="empty">Could not load: '+esc(e.message)+'</div></td></tr>'; lmWrap.style.display = 'none'; }
 }
 
 // ---- Init ----
-(async function initializeApp() {
-  await Promise.all([loadPrograms(), loadProcurementOwners()]);
-  renderForm();
-  const initialParams = new URLSearchParams(location.search);
-  const initialView = initialParams.get('view');
-  const initialCategory = initialParams.get('category');
-  const initialQuery = initialParams.get('q') || '';
-  if (initialView === 'track' && ROLE === 'admin' && CATEGORIES[initialCategory]) navTo({ view: 'track', cat: initialCategory, q: initialQuery });
-  else if (initialView === 'myrequests') navTo({ view: 'myrequests' });
-  else navTo({ view: 'dashboard' });
-})();
+renderForm();
+navTo({ view: 'dashboard' });
 </script>
 </body>
 </html>

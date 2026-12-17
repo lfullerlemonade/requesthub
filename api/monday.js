@@ -11,34 +11,10 @@
 //   - list-board-items       { category, search?, status?, cursor?, limit? }
 
 import crypto from 'node:crypto';
-import CONTRACT from '../lib/integration-contract.cjs';
 
 const MONDAY_API_URL = 'https://api.monday.com/v2';
 const MONDAY_API_VERSION = '2024-10';
 const ACCOUNT_SLUG = 'hbcapital'; // used to build item deep-links
-const SCHEMA_VERSION = CONTRACT.schemaVersion;
-const SHARED_AUTH_SESSION_URL = CONTRACT.urls.launch + '/api/auth/session';
-
-const CANONICAL = {
-  teams: ['Sales', 'Front Office', 'Rooms', 'F&B', 'Pool & Beach', 'Engineering', 'Housekeeping', 'Marketing', 'Ownership', 'Brand', 'Guest Services'],
-  ...CONTRACT.canonical,
-  launchImpacts: ['unreviewed', 'operational_only', 'launch_related'],
-};
-
-// Shared Phase 2 integration columns. Operational fields stay on their native
-// board; these columns give Request Hub and Launch Hub a stable cross-board
-// identity and one place to read launch-triage and sync state.
-const INTEGRATION_COLUMNS = {
-  procurement: { requestId: 'text_mm5wntm5', familyId: 'text_mm5w38ba', parentId: 'text_mm5wtk63', metadata: 'long_text_mm5wq9ad', sync: 'color_mm5w7jyt', impact: 'color_mm5w26kz', workstream: 'dropdown_mm5w387t', priority: 'dropdown_mm5wy493', outlet: 'dropdown_mm5rm01q', liveDate: 'date_mm5rp6zz' },
-  uniform: { requestId: 'text_mm5wbqvp', familyId: 'text_mm5wx47v', parentId: 'text_mm5wc30d', metadata: 'long_text_mm5wc32c', sync: 'color_mm5wpba9', impact: 'color_mm5wc10g', workstream: 'dropdown_mm5w73fh', priority: 'dropdown_mm5warg5', outlet: 'dropdown_mm5w45ch', liveDate: 'date_mm5wbgg7' },
-  creative: { requestId: 'text_mm5wqsp4', familyId: 'text_mm5wfmqh', parentId: 'text_mm5wmdz5', metadata: 'long_text_mm5wp47w', sync: 'color_mm5w49ps', impact: 'color_mm5wbn6p', workstream: 'dropdown_mm5w7tfp', priority: 'dropdown_mm5wepat', outlet: 'dropdown_mm5ww1g9', liveDate: 'date_mm5w7dnp' },
-  print: { requestId: 'text_mm5wt9p', familyId: 'text_mm5w7tar', parentId: 'text_mm5wx3fr', metadata: 'long_text_mm5w4dp2', sync: 'color_mm5w8yyk', impact: 'color_mm5whzzn', workstream: 'dropdown_mm5wj7fx', priority: 'dropdown_mm5wa0zf', outlet: 'dropdown_mm5w922e', liveDate: 'date_mm5w30md' },
-  beo: { requestId: 'text_mm5wfkf9', familyId: 'text_mm5wdmv3', parentId: 'text_mm5w9y9t', metadata: 'long_text_mm5wzmnn', sync: 'color_mm5wpwz8', impact: 'color_mm5wsh2r', workstream: 'dropdown_mm5wrh1k', priority: 'dropdown_mm5wdebr', outlet: 'dropdown_mm5wky56', requestedDate: 'date_mm5w4zkh', liveDate: 'date_mm58gm0p' },
-  general: { requestId: 'text_mm5wn6sp', familyId: 'text_mm5wsfss', parentId: 'text_mm5wb7q0', metadata: 'long_text_mm5we3k5', sync: 'color_mm5wdpyy', impact: 'color_mm5wyv4t', workstream: 'dropdown_mm5wp336', priority: 'dropdown_mm5w4h88', outlet: 'dropdown_mm5wghtf', liveDate: 'date_mm5w8rdq' },
-  business_card: { requestId: 'text_mm5w38ws', familyId: 'text_mm5wm72t', parentId: 'text_mm5w2797', metadata: 'long_text_mm5wtpet', sync: 'color_mm5wwpwt', impact: 'color_mm5wdwwa', workstream: 'dropdown_mm5wbd8f', priority: 'dropdown_mm5wspg8', outlet: 'dropdown_mm5wktj5', liveDate: 'date_mm5wghs9', team: 'dropdown_mm5wjexh', requestedDate: 'date_mm5wv528' },
-  social: { requestId: 'text_mm5w82sv', familyId: 'text_mm5wqjed', parentId: 'text_mm5wza5g', metadata: 'long_text_mm5w1sxt', sync: 'color_mm5wryye' },
-};
-Object.assign(INTEGRATION_COLUMNS, CONTRACT.integrationColumns);
 
 // ---------------------------------------------------------------------------
 // Board routing + column map. This is the authoritative config for writes.
@@ -56,25 +32,19 @@ const BOARDS = {
     emailFieldKey: 'requesterEmail',
     dateColumn: 'date_mm3yn5hj',        // due date — powers Overdue / Due This Week
     teamColumn: 'dropdown_mm57gkn3',    // Team — powers "open by team" chart
-    fileColumn: 'file_mm3ygsy5',        // supporting documents land in Monday's Attachments / Files area
-    tableColumns: ['color_mm3ym1pj', 'dropdown_mm57gkn3', 'dropdown_mm5znnsw', 'email_mm57tjxr', 'dropdown_mm5rm01q', 'numeric_mm3yee8z', 'numeric_mm5r88qe', 'dropdown_mm5yhppt', 'date_mm3yn5hj'],
+    tableColumns: ['color_mm3ym1pj', 'dropdown_mm57gkn3', 'email_mm57tjxr', 'dropdown_mm5rm01q', 'numeric_mm3yee8z', 'date_mm3yn5hj'],
     fields: [
       { key: 'name', column: 'name', kind: 'name' },
       { key: 'department', column: 'text_mm3ytbvq', kind: 'text' },
       { key: 'itemDescription', column: 'text_mm3y2353', kind: 'text' },
       { key: 'quantity', column: 'numeric_mm3yee8z', kind: 'numbers' },
       { key: 'vendor', column: 'text_mm3yng56', kind: 'text' },
-      { key: 'budget', column: 'text_mm3ypbsb', kind: 'text' },               // Legacy/backward-compatible budget field
-      { key: 'workingCostEstimate', column: 'numeric_mm5r88qe', kind: 'numbers' },
-      { key: 'estimateBasis', column: 'dropdown_mm5yhppt', kind: 'dropdown' },
+      { key: 'budget', column: 'text_mm3ypbsb', kind: 'text' },               // Budget is a TEXT column on this board
       { key: 'dueDate', column: 'date_mm3yn5hj', kind: 'date' },
       { key: 'requesterEmail', column: 'email_mm57tjxr', kind: 'email' },
       { key: 'ccEmail', column: 'email_mm578ffm', kind: 'email' },   // "Also Notify" — optional extra recipient
       { key: 'team', column: 'dropdown_mm57gkn3', kind: 'dropdown' },
-      { key: 'outlet', column: 'dropdown_mm5rm01q', kind: 'dropdown' },
-      { key: 'area', column: 'dropdown_mm5znnsw', kind: 'dropdown' },
-      { key: 'procurementOwnerId', column: 'multiple_person_mm5rbst0', kind: 'people' },
-      { key: 'liveOrOnPropertyDate', column: 'date_mm5rp6zz', kind: 'date' },
+      { key: 'outlet', column: 'dropdown_mm5rm01q', kind: 'dropdown' },   // Only surfaced on the form when Team = F&B
       { key: 'notes', column: 'long_text_mm3y661f', kind: 'long_text' },
     ],
   },
@@ -101,9 +71,6 @@ const BOARDS = {
       { key: 'requesterEmail', column: 'email_mm57fky2', kind: 'email' },
       { key: 'ccEmail', column: 'email_mm572kjx', kind: 'email' },   // "Also Notify" — optional extra recipient
       { key: 'team', column: 'dropdown_mm57xa91', kind: 'dropdown' },
-      { key: 'outlet', column: 'dropdown_mm5w45ch', kind: 'dropdown' },
-      { key: 'area', column: 'dropdown_mm5zxw8s', kind: 'dropdown' },
-      { key: 'liveOrOnPropertyDate', column: 'date_mm5wbgg7', kind: 'date' },
     ],
   },
   creative: {
@@ -125,15 +92,9 @@ const BOARDS = {
       { key: 'email', column: 'email_mm57jmf2', kind: 'email' },
       { key: 'ccEmail', column: 'email_mm57x2pd', kind: 'email' },   // "Also Notify" — optional extra recipient
       { key: 'team', column: 'dropdown_mm575bmp', kind: 'dropdown' },
-      { key: 'outlet', column: 'dropdown_mm5ww1g9', kind: 'dropdown' },
-      { key: 'area', column: 'dropdown_mm5zr07b', kind: 'dropdown' },
-      { key: 'liveOrOnPropertyDate', column: 'date_mm5w7dnp', kind: 'date' },
       { key: 'idealDueDate', column: 'date_mm57j8b', kind: 'date' },
       { key: 'projectDescription', column: 'long_text_mm57wa18', kind: 'long_text' },
       { key: 'referenceLinks', column: 'long_text_mm57mky2', kind: 'long_text' },
-      { key: 'intendedUsage', column: 'dropdown_mm5ww6cx', kind: 'dropdown' },
-      { key: 'photographerVideographer', column: 'text_mm5wnab3', kind: 'text' },
-      { key: 'estimatedBudget', column: 'numeric_mm5wrdh9', kind: 'numbers' },
     ],
   },
   print: {
@@ -157,9 +118,6 @@ const BOARDS = {
       { key: 'requesterEmail', column: 'email_mm57r2z6', kind: 'email' },
       { key: 'ccEmail', column: 'email_mm579cnx', kind: 'email' },   // "Also Notify" — optional extra recipient
       { key: 'team', column: 'dropdown_mm57k4ha', kind: 'dropdown' },
-      { key: 'outlet', column: 'dropdown_mm5w922e', kind: 'dropdown' },
-      { key: 'area', column: 'dropdown_mm5z3hjy', kind: 'dropdown' },
-      { key: 'liveOrOnPropertyDate', column: 'date_mm5w30md', kind: 'date' },
       { key: 'neededBy', column: 'date_mm57f4h4', kind: 'date' },
     ],
   },
@@ -182,8 +140,6 @@ const BOARDS = {
       { key: 'contact', column: 'short_textldvm5txi', kind: 'text' },
       { key: 'eventName', column: 'short_textaromenrh', kind: 'text' },
       { key: 'eventDate', column: 'date_mm58gm0p', kind: 'date' },
-      { key: 'requestedCompletionDate', column: 'date_mm5w4zkh', kind: 'date' },
-      { key: 'outlet', column: 'dropdown_mm5wky56', kind: 'dropdown' },
       { key: 'location', column: 'short_textgjvu15x0', kind: 'text' },
       { key: 'guestCount', column: 'short_textimp5o09l', kind: 'text' },      // Guest Count is a TEXT column on this board
       { key: 'startTime', column: 'short_textz4mudep1', kind: 'text' },
@@ -215,9 +171,6 @@ const BOARDS = {
       { key: 'ccEmail', column: 'email_mm58f1rj', kind: 'email' },   // "Also Notify" — optional extra recipient
       { key: 'details', column: 'long_text_mm3z4q79', kind: 'long_text' },  // existing Description
       { key: 'dueDate', column: 'date_mm3z4zk3', kind: 'date' },
-      { key: 'outlet', column: 'dropdown_mm5wghtf', kind: 'dropdown' },
-      { key: 'area', column: 'dropdown_mm5zr4wf', kind: 'dropdown' },
-      { key: 'liveOrOnPropertyDate', column: 'date_mm5w8rdq', kind: 'date' },
     ],
   },
 };
@@ -226,28 +179,29 @@ const BOARDS = {
 // its own quantity, written to a dedicated numeric column; the Outlet(s)
 // dropdown records which outlets and the Quantity column holds the grand total.
 const PRINT_OUTLET_QTY_COLUMNS = {
+  // Keep the legacy labels for submissions from an already-open/cached client.
   'Julene (breakfast)': 'numeric_mm579jzd',
   'Julene (bar)': 'numeric_mm57sh3t',
+  'Julene — Breakfast menus': 'numeric_mm579jzd',
+  'Julene — Cocktail menus': 'numeric_mm57sh3t',
   'Citrus Shack': 'numeric_mm571v9j',
   'Lovebirds': 'numeric_mm576e7k',
   'Sandbar': 'numeric_mm57ce7a',
 };
 const PRINT_OUTLET_DROPDOWN = 'dropdown_mm57yjtk';
 const PRINT_TOTAL_QTY = 'numeric_mm57rqaq';
+const PRINT_DETAILS_COLUMN = 'long_text_mm57nbb6';
 
 // Creative → Social handoff. When a Creative request is for social media, spin
 // up a linked post on the Social & Content board (18409075892) carrying the
 // target post date, so scheduling sees it on the calendar right away. The two
 // items are cross-linked so you can jump from the post to the finished asset.
 const SOCIAL_BOARD = {
-  label: 'Social & Content',
   boardId: 18409075892,
   group: 'group_mm2fkwqn',            // "Upcoming Posts"
   statusColumn: 'color_mm2f40w0',
   defaultStatus: 'Draft',             // asset not produced yet
   postDateColumn: 'date_mm2fwsds',    // "Post Date"
-  brandColumn: 'dropdown_mm2f9ncb',   // canonical outlet/brand
-  areaColumn: 'dropdown_mm5z3tvk',    // Area / Department — shared launch taxonomy
   linkToCreativeCol: 'link_mm58rtg',  // "Linked Creative Request" on the Social board
 };
 const CREATIVE_SOCIAL_LINK_COL = 'link_mm58hayh'; // "Linked Social Post" on the Creative board
@@ -268,11 +222,6 @@ const BUSINESS_CARD = {
     { key: 'directPhone', column: 'phones5y6s7um', kind: 'phone' },
     { key: 'mobilePhone', column: 'phonecb45nl4h', kind: 'phone' },
     { key: 'email', column: 'email_mm58k036', kind: 'email' },   // requester's sign-in email — powers "My Requests"
-    { key: 'team', column: 'dropdown_mm5wjexh', kind: 'dropdown' },
-    { key: 'outlet', column: 'dropdown_mm5wktj5', kind: 'dropdown' },
-      { key: 'area', column: 'dropdown_mm5zf4bn', kind: 'dropdown' },
-    { key: 'requestedCompletionDate', column: 'date_mm5wv528', kind: 'date' },
-    { key: 'liveOrOnPropertyDate', column: 'date_mm5wghs9', kind: 'date' },
   ],
 };
 const BC_DONE_GROUP_ID = 'group_mm383p2j';       // "Complete" group on the Business Card board
@@ -290,26 +239,21 @@ const REQUESTED_DATE_FIELD = {
   uniform: 'dueDate',
   creative: 'idealDueDate',
   print: 'neededBy',
-  beo: 'requestedCompletionDate',
+  beo: 'eventDate',
   general: 'dueDate',
-  businesscard: 'requestedCompletionDate',
 };
 
 const EMAIL_LABELS = {
   name: 'Request', department: 'Department', itemDescription: 'Item / what’s needed',
-  quantity: 'Quantity', vendor: 'Vendor', budget: 'Budget', workingCostEstimate: 'Working cost estimate',
-  estimateBasis: 'Estimate basis', dueDate: 'Due date', notes: 'Notes',
+  quantity: 'Quantity', vendor: 'Vendor', budget: 'Budget', dueDate: 'Due date', notes: 'Notes',
   uniformType: 'Uniform type', departmentRole: 'Department / role',
   requirements: 'Specific requirements', sizeRequirements: 'Size requirements',
   contentType: 'Content type', departmentOutlet: 'Department / outlet',
   idealDueDate: 'Ideal due date', projectDescription: 'Project description',
   printType: 'Type', details: 'Details', neededBy: 'Needed by',
   requesterName: 'Requester name', requesterEmail: 'Email', email: 'Email',
-  ccEmail: 'Also notify', team: 'Team', outlet: 'Outlet / area', area: 'Area / department', programTitle: 'Program / initiative',
-  liveOrOnPropertyDate: 'Live / on property', requestedCompletionDate: 'Requested completion',
+  ccEmail: 'Also notify', team: 'Team',
   requiresProcurement: 'Requires procurement', procurementNotes: 'What to procure',
-  procurementEstimateBasis: 'Procurement estimate basis', procurementWorkingCostEstimate: 'Procurement working cost estimate',
-  intendedUsage: 'Intended usage', photographerVideographer: 'Photographer / videographer', estimatedBudget: 'Estimated budget',
   socialPostDate: 'Date to post',
   cardholderName: 'Full name (on card)', personRequesting: 'Person requesting', jobTitle: 'Job title',
   cardEmail: 'Email (on card)', directPhone: 'Direct phone', mobilePhone: 'Mobile phone',
@@ -338,7 +282,7 @@ function escapeHtml(s) {
 function summarizeFields(fields) {
   const rows = [];
   for (const [k, v] of Object.entries(fields)) {
-    if (v === undefined || v === null || v === '' || k === 'name' || k === 'title' || k === 'requestId' || k === 'requestFamilyId' || k === 'programItemId' || k === 'programUrl') continue;
+    if (v === undefined || v === null || v === '' || k === 'name' || k === 'title') continue;
     if (k === 'outletQuantities' && typeof v === 'object') {
       rows.push(['Menus by outlet', Object.entries(v).map(([o, q]) => `${o}: ${q}`).join(', ')]);
       continue;
@@ -354,8 +298,6 @@ function buildEmailSummary(category, cfg, fields, item) {
   const expected = prettyDate(String(fields[REQUESTED_DATE_FIELD[category]] || ''));
   const rows = summarizeFields(fields);
   const subject = `We received your ${cfg.label} request: ${item.name}`;
-  const requestHubUrl = CONTRACT.urls.requests + '/app?view=myrequests';
-  const launchHubUrl = CONTRACT.urls.launch + '/app?view=requests&q=' + encodeURIComponent(item.name || '');
 
   const rowsHtml = rows.map(([l, v]) =>
     `<tr><td style="padding:6px 14px 6px 0;color:#6d7a77;font-size:13px;vertical-align:top;white-space:nowrap">${escapeHtml(l)}</td><td style="padding:6px 0;color:#092e36;font-size:14px">${escapeHtml(v)}</td></tr>`
@@ -371,17 +313,14 @@ function buildEmailSummary(category, cfg, fields, item) {
     <p style="font-size:15px;font-weight:700;margin:16px 0 6px">${escapeHtml(item.name)}</p>
     <table style="border-collapse:collapse">${rowsHtml}</table>
     ${expectedBlock}
-    <p style="margin:22px 0 0"><a href="${requestHubUrl}" style="display:inline-block;background:#092e36;color:#fbf8f0;text-decoration:none;padding:10px 14px;border-radius:8px;font-size:13px;font-weight:700">Track this request</a></p>
-    <p style="margin:12px 0 0;font-size:12px;color:#6d7a77">Launch-related work will also appear in <a href="${launchHubUrl}" style="color:#006eb6">Launch Hub</a> after triage.</p>
     <p style="margin:22px 0 0;font-size:12px;color:#6d7a77">You'll be updated as your request progresses.</p>
   </div>`;
 
   const text = `Thanks — we received your ${cfg.label} request.\n\n${item.name}\n`
     + rows.map(([l, v]) => `- ${l}: ${v}`).join('\n')
-    + (expected ? `\n\nExpected completion: ${expected}` : '\n\nNo target date was provided.')
-    + `\n\nTrack your request: ${requestHubUrl}\nLaunch Hub: ${launchHubUrl}`;
+    + (expected ? `\n\nExpected completion: ${expected}` : '\n\nNo target date was provided.');
 
-  return { subject, html, text, expected, requestHubUrl, launchHubUrl };
+  return { subject, html, text, expected };
 }
 
 async function maybeSendConfirmation(category, cfg, fields, item) {
@@ -404,8 +343,6 @@ async function maybeSendConfirmation(category, cfg, fields, item) {
         category: cfg.label,
         requestName: item.name,
         expectedCompletion: summary.expected,
-        requestHubUrl: summary.requestHubUrl,
-        launchHubUrl: summary.launchHubUrl,
       }),
     });
     if (!resp.ok) {
@@ -454,194 +391,14 @@ async function uploadFilesToItem(itemId, fileColumn, files) {
 // ---------------------------------------------------------------------------
 const BUCKETS = ['active', 'review', 'progress', 'completed'];
 
-const STATUS_NORMALIZATION = {
-  procurement: { 'New Request': 'new', Sourcing: 'in_progress', 'Working On Design': 'in_progress', 'Ready to Order': 'waiting', Ordered: 'in_progress', 'In Transit': 'in_progress', Delivered: 'complete' },
-  uniform: { 'New Request': 'new', Sourcing: 'in_progress', Ordered: 'in_progress', 'In Transit': 'in_progress', Delivered: 'complete' },
-  creative: { New: 'new', Assigned: 'planned', 'Working On It': 'in_progress', 'Pending Review': 'waiting', Stuck: 'blocked', Completed: 'complete' },
-  print: { New: 'new', 'In Progress': 'in_progress', Printed: 'complete' },
-  beo: { '': 'new', 'Working on it': 'in_progress', Stuck: 'blocked', Done: 'complete' },
-  general: { 'New Request': 'new', 'In Progress': 'in_progress', 'In Review': 'waiting', 'On Hold': 'waiting', Completed: 'complete', Cancelled: 'cancelled' },
-  business_card: { 'Incoming responses': 'new', Complete: 'complete' },
-  social: { Draft: 'planned' },
-};
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
-function requestUuid(value) {
-  const v = String(value || '').trim();
-  return UUID_RE.test(v) ? v.toLowerCase() : crypto.randomUUID();
-}
-
-function childUuid(familyId, childType) {
-  const hex = crypto.createHash('sha256').update(`${familyId}:${childType}`).digest('hex').slice(0, 32).split('');
-  hex[12] = '5';
-  hex[16] = ['8', '9', 'a', 'b'][parseInt(hex[16], 16) % 4];
-  const s = hex.join('');
-  return `${s.slice(0, 8)}-${s.slice(8, 12)}-${s.slice(12, 16)}-${s.slice(16, 20)}-${s.slice(20)}`;
-}
-
-function assertCanonical(fields) {
-  const checks = [
-    ['team', CANONICAL.teams],
-    ['outlet', CANONICAL.outlets],
-    ['area', CANONICAL.areas],
-    ['launchWorkstream', CANONICAL.workstreams],
-    ['launchPriority', CANONICAL.priorities],
-    ['launchImpact', CANONICAL.launchImpacts],
-  ];
-  for (const [key, allowed] of checks) {
-    const value = fields[key];
-    if (value !== undefined && value !== null && String(value).trim() && !allowed.includes(String(value).trim())) {
-      throw badRequest(`Unknown ${key} value "${value}". Please refresh and choose one of the current options.`);
-    }
-  }
-  if (fields.launchImpact === 'launch_related') {
-    const required = ['outlet', 'launchWorkstream', 'launchPriority', 'liveOrOnPropertyDate', 'ownerMondayUserId', 'milestoneItemId'];
-    const missing = required.filter((key) => !fields[key]);
-    if (missing.length) throw badRequest(`Launch-related requests require triage fields before promotion: ${missing.join(', ')}.`);
-  }
-}
-
-function validateProcurementEstimate(estimateBasis, workingCostEstimate) {
-  const allowedBases = ['Approved Budget', 'Vendor Quote', 'Internal Estimate', 'Planning Allowance', 'Estimate Needed'];
-  const basis = String(estimateBasis || '').trim();
-  if (!allowedBases.includes(basis)) throw badRequest('Choose how the procurement cost was estimated.');
-  const rawEstimate = workingCostEstimate;
-  if (basis === 'Estimate Needed') {
-    if (rawEstimate !== undefined && rawEstimate !== null && String(rawEstimate).trim() !== '') {
-      throw badRequest('Choose an estimate basis that matches the amount entered, or clear the amount when an estimate is still needed.');
-    }
-    return;
-  }
-  if (rawEstimate === undefined || rawEstimate === null || String(rawEstimate).trim() === '') {
-    throw badRequest('Enter a working cost estimate, or choose Estimate Needed.');
-  }
-  const estimate = Number(rawEstimate);
-  if (!Number.isFinite(estimate) || estimate <= 0) throw badRequest('Working cost estimate must be a valid amount greater than $0.');
-}
-
-// Area is the field the Launch Hub groups on, so it is required everywhere a
-// requester can file. BEO is deliberately excluded — that board is event-driven
-// and Libby asked to keep it out of the area model for now.
-const AREA_REQUIRED_CATEGORIES = new Set(['procurement', 'uniform', 'creative', 'print', 'general']);
-
-function validateCreationFields(category, fields) {
-  const missing = [];
-  if (!fields.team) missing.push('team');
-  if (AREA_REQUIRED_CATEGORIES.has(category) && !String(fields.area || '').trim()) missing.push('area / department');
-  if (!getRequesterEmail(fields)) missing.push('requester email');
-  if (!requestedDateFor(category, fields)) missing.push('requested completion date');
-  const productionType = category === 'creative' && ['Photography', 'Videography'].includes(String(fields.contentType || ''));
-  if (productionType && (!Array.isArray(fields.intendedUsage) || !fields.intendedUsage.length)) missing.push('intended usage');
-  if (productionType && (fields.estimatedBudget === undefined || fields.estimatedBudget === null || String(fields.estimatedBudget).trim() === '')) missing.push('estimated budget');
-  if (missing.length) throw badRequest(`Missing required integration field(s): ${missing.join(', ')}.`);
-  if (Array.isArray(fields.intendedUsage)) {
-    const allowed = ['Website', 'Organic Social', 'Paid Social / Advertising', 'Email', 'Print', 'PR / Press', 'On Property', 'Other'];
-    const unknown = fields.intendedUsage.filter((value) => !allowed.includes(String(value)));
-    if (unknown.length) throw badRequest(`Unknown intended usage "${unknown[0]}". Please refresh and choose a current option.`);
-  }
-  if (productionType) {
-    const budget = Number(fields.estimatedBudget);
-    if (!Number.isFinite(budget) || budget < 0) throw badRequest('Estimated budget must be a valid non-negative amount.');
-  }
-  if (category === 'procurement') {
-    if (!fields.procurementOwnerId) missing.push('procurement owner');
-    validateProcurementEstimate(fields.estimateBasis, fields.workingCostEstimate);
-  }
-  if (category === 'creative' && String(fields.requiresProcurement || '').toLowerCase() === 'yes') {
-    if (!fields.procurementOwnerId) missing.push('procurement owner');
-    validateProcurementEstimate(fields.procurementEstimateBasis, fields.procurementWorkingCostEstimate);
-  }
-  if (missing.length) throw badRequest(`Missing required integration field(s): ${missing.join(', ')}.`);
-}
-
-function statusFor(category, rawStatus) {
-  const mapping = STATUS_NORMALIZATION[category] || {};
-  return mapping[rawStatus] || null;
-}
-
-function requestedDateFor(category, fields) {
-  const key = {
-    procurement: 'dueDate', uniform: 'dueDate', creative: 'idealDueDate',
-    print: 'neededBy', beo: 'requestedCompletionDate', general: 'dueDate',
-    business_card: 'requestedCompletionDate', social: 'requestedCompletionDate',
-  }[category];
-  return key ? (fields[key] || null) : null;
-}
-
-function liveDateFor(category, fields) {
-  if (category === 'beo') return fields.eventDate || null;
-  if (category === 'social') return fields.socialPostDate || fields.liveOrOnPropertyDate || null;
-  return fields.liveOrOnPropertyDate || null;
-}
-
-function integrationMetadata(category, cfg, fields, ctx) {
-  const rawStatus = ctx.rawStatus == null ? (cfg.defaultStatus || '') : String(ctx.rawStatus);
-  const normalizedStatus = statusFor(category, rawStatus);
-  const syncState = normalizedStatus ? ctx.syncState : 'partial';
-  return {
-    schemaVersion: SCHEMA_VERSION,
-    requestId: ctx.requestId,
-    requestFamilyId: ctx.familyId,
-    parentRequestId: ctx.parentId || null,
-    generatedChild: Boolean(ctx.parentId),
-    childType: ctx.childType || null,
-    sourceApp: 'request_hub',
-    sourceCategory: category,
-    sourceBoardId: String(cfg.boardId),
-    sourceItemId: ctx.itemId ? String(ctx.itemId) : null,
-    sourceUrl: ctx.itemId ? itemUrl(cfg.boardId, ctx.itemId) : null,
-    title: ctx.title,
-    requesterEmail: getRequesterEmail(fields) || null,
-    team: fields.team || null,
-    outlet: fields.outlet || null,
-    workstream: fields.launchWorkstream || null,
-    launchPriority: fields.launchPriority || null,
-    launchImpact: fields.launchImpact || 'unreviewed',
-    requestedCompletionDate: requestedDateFor(category, fields),
-    liveOrOnPropertyDate: liveDateFor(category, fields),
-    workBackDate: fields.workBackDate || null,
-    leadTimeDays: fields.leadTimeDays === '' || fields.leadTimeDays == null ? null : Number(fields.leadTimeDays),
-    eventDate: fields.eventDate || null,
-    programItemId: fields.programItemId || null,
-    programTitle: fields.programTitle || null,
-    programUrl: fields.programUrl || null,
-    rawStatus,
-    normalizedStatus: normalizedStatus || 'new',
-    syncState,
-    syncErrorCode: ctx.syncErrorCode || (normalizedStatus ? null : 'UNKNOWN_STATUS_MAPPING'),
-    createdAt: ctx.createdAt,
-    updatedAt: new Date().toISOString(),
-    lastSyncedAt: syncState === 'synced' ? new Date().toISOString() : null,
-  };
-}
-
-function integrationValues(category, cfg, fields, ctx) {
-  const cols = INTEGRATION_COLUMNS[category];
-  const meta = integrationMetadata(category, cfg, fields, ctx);
-  const cv = {
-    [cols.requestId]: ctx.requestId,
-    [cols.familyId]: ctx.familyId,
-    [cols.metadata]: { text: JSON.stringify(meta) },
-    [cols.sync]: { label: meta.syncState === 'synced' ? 'Synced' : meta.syncState === 'partial' ? 'Partial' : meta.syncState === 'error' ? 'Error' : 'Pending' },
-  };
-  if (ctx.parentId) cv[cols.parentId] = ctx.parentId;
-  if (cols.impact) cv[cols.impact] = { label: meta.launchImpact === 'operational_only' ? 'Operational Only' : meta.launchImpact === 'launch_related' ? 'Launch Related' : 'Unreviewed' };
-  if (cols.workstream && fields.launchWorkstream) cv[cols.workstream] = { labels: [fields.launchWorkstream] };
-  if (cols.priority && fields.launchPriority) cv[cols.priority] = { labels: [fields.launchPriority] };
-  if (cols.programLink && fields.programItemId && fields.programTitle) {
-    cv[cols.programLink] = { url: fields.programUrl || itemUrl(CONTRACT.launch.defaultBoardId, fields.programItemId), text: fields.programTitle };
-  }
-  return cv;
-}
-
-function bucketForStatus(category, label) {
-  const normalized = statusFor(category, String(label || ''));
-  if (normalized === 'cancelled') return null;
-  if (normalized === 'complete') return 'completed';
-  if (normalized === 'waiting') return 'review';
-  if (normalized === 'planned' || normalized === 'in_progress') return 'progress';
-  return 'active';
+function bucketForStatus(label) {
+  const s = (label || '').toLowerCase().trim();
+  if (!s) return 'active'; // blank status = newly submitted, still active
+  if (/(cancel|reject)/.test(s)) return null; // excluded from KPIs
+  if (/(review|pending)/.test(s)) return 'review';
+  if (/(complete|received|delivered|printed|live|\bdone\b|move to dam)/.test(s)) return 'completed';
+  if (/(progress|working|sourcing|ordered|transit|approved|assigned)/.test(s)) return 'progress';
+  return 'active'; // new, new request, awaiting, ready to order, on hold, stuck, etc.
 }
 
 // ---------------------------------------------------------------------------
@@ -684,10 +441,6 @@ function buildColumnValues(cfg, fields) {
           ? { labels: raw.map(String) }
           : { labels: [String(raw)] };
         break;
-      case 'people':
-        if (!/^\d+$/.test(String(raw))) throw badRequest('Choose a current Procurement Owner from the list.');
-        cv[f.column] = { personsAndTeams: [{ id: Number(raw), kind: 'person' }] };
-        break;
       default:
         break;
     }
@@ -728,189 +481,6 @@ async function mondayQuery(query, variables) {
   return json.data;
 }
 
-const PROGRAM_CACHE_MS = 60 * 1000;
-const MILESTONE_ROLE_COLUMN = 'dropdown_mm5xpxcn';
-let programCache = { at: 0, items: null };
-let procurementOwnerCache = { at: 0, items: null };
-
-function normalizedPerson(value) {
-  return String(value || '').toLowerCase().normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-}
-
-async function listProcurementOwners() {
-  if (procurementOwnerCache.items && procurementOwnerCache.items.length && Date.now() - procurementOwnerCache.at < 5 * 60 * 1000) {
-    return procurementOwnerCache.items;
-  }
-  // These sources have different Monday permission requirements. Keep them
-  // independent so one denied field cannot turn the entire owner dropdown
-  // into a 502 response.
-  let accessItems = null;
-  let accountUsers = [];
-  let boardPeople = [];
-  try {
-    const data = await mondayQuery(
-      `query ($board: [ID!], $cols: [String!]) {
-        boards(ids: $board) {
-          items_page(limit: 500) { items { name column_values(ids: $cols) { id text } } }
-        }
-      }`,
-      { board: [String(USERS_BOARD)], cols: [USERS_EMAIL_COL] }
-    );
-    accessItems = (((data || {}).boards || [])[0] || {}).items_page;
-  } catch (error) {
-    console.warn('Procurement owner access-board lookup failed:', error.message);
-  }
-  try {
-    const data = await mondayQuery(
-      `query { users(limit: 500) { id name email } }`,
-      {}
-    );
-    accountUsers = (data && data.users) || [];
-  } catch (error) {
-    console.warn('Procurement owner account-user lookup failed:', error.message);
-  }
-  try {
-    const data = await mondayQuery(
-      `query ($board: [ID!]) {
-        boards(ids: $board) {
-          subscribers { id name email }
-          owners { id name email }
-        }
-      }`,
-      { board: [String(BOARDS.procurement.boardId)] }
-    );
-    const procurementBoard = (((data || {}).boards || [])[0] || {});
-    boardPeople = [...(procurementBoard.subscribers || []), ...(procurementBoard.owners || [])];
-  } catch (error) {
-    console.warn('Procurement board people lookup failed:', error.message);
-  }
-  const allowedEmails = new Set();
-  const allowedNames = new Set();
-  for (const item of (accessItems && accessItems.items) || []) {
-    allowedNames.add(normalizedPerson(item.name));
-    const emailColumn = (item.column_values || []).find((column) => column.id === USERS_EMAIL_COL);
-    const email = String((emailColumn && emailColumn.text) || '').trim().toLowerCase();
-    if (email) allowedEmails.add(email);
-  }
-  const boardPersonIds = new Set(boardPeople.map((user) => String(user.id)));
-  const candidates = new Map();
-  for (const user of [...accountUsers, ...boardPeople]) candidates.set(String(user.id), user);
-  const owners = [...candidates.values()].filter((user) => {
-    if (/@agent\.monday\.com$/i.test(String(user.email || ''))) return false;
-    return boardPersonIds.has(String(user.id))
-      || allowedEmails.has(String(user.email || '').trim().toLowerCase())
-      || allowedNames.has(normalizedPerson(user.name));
-  }).map((user) => ({ id: String(user.id), name: String(user.name || user.email), email: String(user.email || '') }))
-    .sort((left, right) => left.name.localeCompare(right.name));
-  if (owners.length) procurementOwnerCache = { at: Date.now(), items: owners };
-  return owners;
-}
-
-function programDate(columns, id) {
-  const column = columns[id];
-  if (!column) return '';
-  try {
-    const value = JSON.parse(column.value || 'null');
-    return String((value && (value.date || value.to || value.from)) || column.text || '').slice(0, 10);
-  } catch (error) { return String(column.text || '').slice(0, 10); }
-}
-
-async function listPrograms() {
-  if (programCache.items && Date.now() - programCache.at < PROGRAM_CACHE_MS) return programCache.items;
-  const columns = CONTRACT.launch.columns;
-  const ids = [columns.type, columns.timeline, columns.liveDate, columns.dueDate, MILESTONE_ROLE_COLUMN];
-  const first = await mondayQuery(
-    `query ($board: [ID!], $cols: [String!]) {
-      boards(ids: $board) {
-        items_page(limit: 500) {
-          cursor items { id name url group { id title } column_values(ids: $cols) { id text value } }
-        }
-      }
-    }`,
-    { board: [String(CONTRACT.launch.defaultBoardId)], cols: ids }
-  );
-  let page = (((first || {}).boards || [])[0] || {}).items_page;
-  const items = [];
-  while (page) {
-    items.push(...(page.items || []));
-    if (!page.cursor) break;
-    const next = await mondayQuery(
-      `query ($cursor: String!, $cols: [String!]) {
-        next_items_page(cursor: $cursor, limit: 500) {
-          cursor items { id name url group { id title } column_values(ids: $cols) { id text value } }
-        }
-      }`,
-      { cursor: page.cursor, cols: ids }
-    );
-    page = next.next_items_page;
-  }
-  const programs = items.map((item) => {
-    const byId = {}; (item.column_values || []).forEach((column) => { byId[column.id] = column; });
-    if (String((byId[columns.type] || {}).text || '').trim() !== 'Milestone') return null;
-    let timelineStart = '', timelineEnd = '';
-    try {
-      const timeline = JSON.parse((byId[columns.timeline] || {}).value || 'null');
-      timelineStart = String((timeline && timeline.from) || '').slice(0, 10);
-      timelineEnd = String((timeline && timeline.to) || '').slice(0, 10);
-    } catch (error) { /* timeline is optional */ }
-    return {
-      id: String(item.id), title: String(item.name || 'Untitled program').trim(), url: String(item.url || ''),
-      groupId: String((item.group && item.group.id) || ''),
-      groupTitle: String((item.group && item.group.title) || 'Other').trim(),
-      role: String((byId[MILESTONE_ROLE_COLUMN] || {}).text || '').trim(),
-      timelineStart, timelineEnd,
-      liveDate: programDate(byId, columns.liveDate),
-      dueDate: programDate(byId, columns.dueDate)
-    };
-  }).filter(Boolean).sort((left, right) =>
-    left.groupTitle.localeCompare(right.groupTitle) || left.title.localeCompare(right.title));
-  programCache = { at: Date.now(), items: programs };
-  return programs;
-}
-
-async function applyProgramSelection(fields) {
-  const id = String(fields.programItemId || '').trim();
-  if (!id) {
-    delete fields.programItemId; delete fields.programTitle; delete fields.programUrl;
-    return null;
-  }
-  if (!/^\d+$/.test(id)) throw badRequest('Choose a current opening or program from the list.');
-  const program = (await listPrograms()).find((item) => item.id === id);
-  if (!program) throw badRequest('That opening or program is no longer available. Refresh and choose a current option.');
-  fields.programItemId = program.id;
-  fields.programTitle = program.title;
-  fields.programUrl = program.url || itemUrl(CONTRACT.launch.defaultBoardId, program.id);
-  return program;
-}
-
-async function findItemByRequestId(cfg, category, requestId) {
-  const col = INTEGRATION_COLUMNS[category] && INTEGRATION_COLUMNS[category].requestId;
-  if (!col || !requestId) return null;
-  const query = `
-    query ($b: ID!, $cols: [String!], $qp: ItemsQuery) {
-      boards (ids: [$b]) {
-        items_page (limit: 10, query_params: $qp) {
-          items { id name column_values (ids: $cols) { id text } }
-        }
-      }
-    }`;
-  const qp = { rules: [{ column_id: col, compare_value: [requestId], operator: 'contains_text' }], operator: 'and' };
-  const data = await mondayQuery(query, { b: String(cfg.boardId), cols: [col], qp });
-  const items = data.boards[0] ? data.boards[0].items_page.items : [];
-  return items.find((it) => (it.column_values[0] && it.column_values[0].text) === requestId) || null;
-}
-
-async function updateIntegrationState(category, cfg, fields, item, ctx) {
-  const cv = integrationValues(category, cfg, fields, { ...ctx, itemId: item.id, title: item.name });
-  await mondayQuery(
-    `mutation ($b: ID!, $i: ID!, $cv: JSON!) {
-       change_multiple_column_values (board_id: $b, item_id: $i, column_values: $cv, create_labels_if_missing: true) { id }
-     }`,
-    { b: String(cfg.boardId), i: String(item.id), cv: JSON.stringify(cv) }
-  );
-}
-
 // ---------------------------------------------------------------------------
 // Access control (email gate) + usage logging.
 //
@@ -932,10 +502,9 @@ const TOKEN_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
 // Access (Users) board — the source of truth for who can sign in and their role.
 // Each row is one person: Email + Role (Admin | Requester). Admins see everything;
 // requesters see only their own requests. Manage it in Monday, no redeploy needed.
-const USERS_BOARD = Number(CONTRACT.users.boardId);
-const USERS_COLS = CONTRACT.users.columns;
-const USERS_EMAIL_COL = USERS_COLS.email;
-const USERS_ROLE_COL = USERS_COLS.role;
+const USERS_BOARD = 18421837454;
+const USERS_EMAIL_COL = 'email_mm578403';
+const USERS_ROLE_COL = 'color_mm57b54n';
 
 function approvedEmails() {
   return String(process.env.APPROVED_EMAILS || '')
@@ -949,15 +518,7 @@ function authConfigured() { return Boolean(process.env.AUTH_SECRET); }
 // used ONLY when the person isn't on the board, or when Monday can't be reached
 // (so an outage can't lock admins out). This ordering means you manage roles on
 // the board alone and never have to touch the env var to demote someone.
-function checkedColumn(column) {
-  if (!column) return false;
-  try {
-    const value = JSON.parse(column.value || 'null');
-    return Boolean(value && (value.checked === true || value.checked === 'true')) || Boolean(column.text);
-  } catch (error) { return Boolean(column.text); }
-}
-
-async function getUserPermissions(email) {
+async function getUserRole(email) {
   const clean = String(email || '').trim().toLowerCase();
   if (!clean) return null;
   try {
@@ -965,39 +526,26 @@ async function getUserPermissions(email) {
       query ($b: ID!, $cols: [String!], $qp: ItemsQuery) {
         boards (ids: [$b]) {
           items_page (limit: 50, query_params: $qp) {
-            items { column_values (ids: $cols) { id text value } }
+            items { column_values (ids: $cols) { id text } }
           }
         }
       }`;
     const qp = { rules: [{ column_id: USERS_EMAIL_COL, compare_value: [clean], operator: 'contains_text' }], operator: 'and' };
-    const data = await mondayQuery(query, { b: String(USERS_BOARD), cols: Object.values(USERS_COLS), qp });
+    const data = await mondayQuery(query, { b: String(USERS_BOARD), cols: [USERS_EMAIL_COL, USERS_ROLE_COL], qp });
     for (const it of (data.boards[0] ? data.boards[0].items_page.items : [])) {
       const byId = {};
-      for (const c of it.column_values) byId[c.id] = c;
-      const text = (id) => String((byId[id] || {}).text || '').trim();
-      if (text(USERS_EMAIL_COL).toLowerCase() === clean) {
-        const boardRole = text(USERS_ROLE_COL).toLowerCase();
-        return {
-          email: clean,
-          role: boardRole === 'admin' ? 'admin' : (boardRole === 'requester' ? 'requester' : null),
-          requestVisibility: text(USERS_COLS.requestVisibility).toLowerCase() === 'all' ? 'all' : 'own',
-          launchAccess: text(USERS_COLS.launchAccess) || 'None',
-          canTriageRequests: checkedColumn(byId[USERS_COLS.canTriage]),
-          canManageIntegration: checkedColumn(byId[USERS_COLS.canManageIntegration])
-        };
+      for (const c of it.column_values) byId[c.id] = (c.text || '').trim();
+      if ((byId[USERS_EMAIL_COL] || '').toLowerCase() === clean) {
+        // On the board → board role is authoritative (overrides APPROVED_EMAILS).
+        return (byId[USERS_ROLE_COL] || '').toLowerCase() === 'admin' ? 'admin' : 'requester';
       }
     }
     // Not on the board → break-glass list may still grant admin, else blocked.
-    return approvedEmails().includes(clean) ? { email: clean, role: 'admin', requestVisibility: 'all', launchAccess: 'Edit', canTriageRequests: true, canManageIntegration: true } : null;
+    return approvedEmails().includes(clean) ? 'admin' : null;
   } catch (e) {
     // Monday unreachable → fall back to the break-glass list so admins aren't locked out.
-    return approvedEmails().includes(clean) ? { email: clean, role: 'admin', requestVisibility: 'all', launchAccess: 'Edit', canTriageRequests: true, canManageIntegration: true } : null;
+    return approvedEmails().includes(clean) ? 'admin' : null;
   }
-}
-
-async function getUserRole(email) {
-  const permissions = await getUserPermissions(email);
-  return permissions && permissions.role;
 }
 
 function issueToken(email, role) {
@@ -1023,33 +571,6 @@ function verifyToken(token) {
   const email = parts[0], role = parts[1], expStr = parts[2];
   if (!email || !expStr || Number(expStr) < Date.now()) return { valid: false };
   return { valid: true, email, role: role === 'admin' ? 'admin' : 'requester' };
-}
-
-function requestCookie(req, name) {
-  const match = new RegExp('(?:^|;\\s*)' + name + '=([^;]+)').exec(req.headers.cookie || '');
-  return match ? decodeURIComponent(match[1]) : '';
-}
-
-async function authenticateRequest(req, suppliedToken) {
-  if (requestCookie(req, 'lh_shared_session')) {
-    try {
-      const response = await fetch(SHARED_AUTH_SESSION_URL, { headers: { cookie: req.headers.cookie || '' } });
-      const session = await response.json().catch(() => null);
-      if (response.ok && session && session.authenticated && session.permissions && session.permissions.role) {
-        return { valid: true, email: session.email, ...session.permissions };
-      }
-    } catch (error) { /* legacy session remains available during transition */ }
-  }
-  // During the shared-auth migration the browser stores the literal value
-  // "shared" in localStorage. Older users can simultaneously have a valid
-  // rh_session cookie. Never let that non-token placeholder mask the valid
-  // cookie or the app will bounce between / and /app indefinitely.
-  let legacy = verifyToken(suppliedToken);
-  if (!legacy.valid) legacy = verifyToken(requestCookie(req, 'rh_session'));
-  if (!legacy.valid) return { valid: false };
-  if (!legacy.email) return { ...legacy, requestVisibility: legacy.role === 'admin' ? 'all' : 'own' };
-  const permissions = await getUserPermissions(legacy.email);
-  return permissions && permissions.role ? { valid: true, ...permissions } : { valid: false };
 }
 
 async function logAccess(email, eventLabel, category, detail) {
@@ -1087,50 +608,28 @@ async function createBusinessCardRequest(fields, { role, authEmail } = {}) {
   const cfg = BUSINESS_CARD;
   const f = { ...(fields || {}) };
   if (role === 'requester' && authEmail) f.email = authEmail; // confirmation goes to the requester
-  assertCanonical(f);
-  validateCreationFields('business_card', f);
   const name = f.cardholderName || f.name || 'Business Card Request';
-  const requestId = requestUuid(f.requestId);
-  const familyId = requestId;
-  const createdAt = new Date().toISOString();
   const columnValues = buildColumnValues(cfg, f);
-  Object.assign(columnValues, integrationValues('business_card', cfg, f, {
-    requestId, familyId, parentId: null, syncState: 'pending', createdAt, title: name, rawStatus: 'Incoming responses',
-  }));
-  let item = await findItemByRequestId(cfg, 'business_card', requestId);
-  const wasExisting = Boolean(item);
-  if (!item) {
-    const data = await mondayQuery(
-      `mutation ($boardId: ID!, $groupId: String, $itemName: String!, $columnValues: JSON!) {
-         create_item (board_id: $boardId, group_id: $groupId, item_name: $itemName, column_values: $columnValues, create_labels_if_missing: true) { id name }
-       }`,
-      { boardId: String(cfg.boardId), groupId: cfg.group || null, itemName: name, columnValues: JSON.stringify(columnValues) }
-    );
-    item = data.create_item;
-  }
-  await updateIntegrationState('business_card', cfg, f, item, {
-    requestId, familyId, parentId: null, syncState: 'synced', createdAt, rawStatus: 'Incoming responses',
-  });
+  const data = await mondayQuery(
+    `mutation ($boardId: ID!, $groupId: String, $itemName: String!, $columnValues: JSON!) {
+       create_item (board_id: $boardId, group_id: $groupId, item_name: $itemName, column_values: $columnValues, create_labels_if_missing: true) { id name }
+     }`,
+    { boardId: String(cfg.boardId), groupId: cfg.group || null, itemName: name, columnValues: JSON.stringify(columnValues) }
+  );
+  const item = data.create_item;
   const result = {
     ok: true, category: 'creative', board: cfg.label, boardId: cfg.boardId,
     itemId: item.id, itemName: item.name, url: itemUrl(cfg.boardId, item.id),
-    requestId, requestFamilyId: familyId, idempotentReplay: wasExisting,
-    program: f.programItemId ? { id: f.programItemId, title: f.programTitle, url: f.programUrl } : null,
-    requestHubUrl: CONTRACT.urls.requests + '/app?view=myrequests',
-    launchHubUrl: CONTRACT.urls.launch + '/app?view=requests&q=' + encodeURIComponent(item.name || ''),
   };
-  if (!wasExisting) {
-    const emailOutcome = await maybeSendConfirmation('businesscard', cfg, f, item);
-    result.emailSent = Boolean(emailOutcome.sent);
-    if (emailOutcome.error) result.emailError = emailOutcome.error;
-    await logAccess(getRequesterEmail(f) || 'unknown', 'Request submitted', cfg.label, item.name);
-  }
+  const emailOutcome = await maybeSendConfirmation('businesscard', cfg, f, item);
+  result.emailSent = Boolean(emailOutcome.sent);
+  if (emailOutcome.error) result.emailError = emailOutcome.error;
+  await logAccess(getRequesterEmail(f) || 'unknown', 'Request submitted', cfg.label, item.name);
   return result;
 }
 
 async function createRoutedRequest({ category, fields, role, authEmail }) {
   const f0 = { ...(fields || {}) };
-  await applyProgramSelection(f0);
   // Business Card is a Creative content type that routes to its own board.
   if (category === 'creative' && String(f0.contentType || '').toLowerCase() === 'business card') {
     return createBusinessCardRequest(f0, { role, authEmail });
@@ -1138,50 +637,37 @@ async function createRoutedRequest({ category, fields, role, authEmail }) {
   const cfg = BOARDS[category];
   if (!cfg) throw badRequest(`Unknown category "${category}".`);
   const f = f0;
-  const createsProcurement = category === 'procurement'
-    || (category === 'creative' && String(f.requiresProcurement || '').toLowerCase() === 'yes');
-  if (createsProcurement) {
-    const ownerId = String(f.procurementOwnerId || '').trim();
-    const owners = await listProcurementOwners();
-    if (!owners.some((owner) => owner.id === ownerId)) {
-      throw badRequest('Choose a current Procurement Owner from the list.');
-    }
-    // Intake owns the required need-on-property date. Sourcing owns the later
-    // order-by and expected-delivery dates.
-    if (category === 'procurement' && !f.liveOrOnPropertyDate) f.liveOrOnPropertyDate = f.dueDate;
-  }
   // Requesters can only file requests as themselves: force the requester-email
   // column to their signed-in identity so it always shows under "My Requests".
   if (role === 'requester' && authEmail && cfg.emailFieldKey) {
     f[cfg.emailFieldKey] = authEmail;
   }
-  assertCanonical(f);
-  validateCreationFields(category, f);
   const name = (f.name || f.title) || `${cfg.label} Request`;
-  const requestId = requestUuid(f.requestId);
-  const familyId = requestId;
-  const createdAt = new Date().toISOString();
   const columnValues = buildColumnValues(cfg, f);
-  Object.assign(columnValues, integrationValues(category, cfg, f, {
-    requestId, familyId, parentId: null, syncState: 'pending', createdAt, title: name,
-  }));
 
   // Print · Menus: expand per-outlet quantities into their columns, set the
   // Outlet(s) dropdown, and total the Quantity column.
   if (category === 'print' && f.outletQuantities && typeof f.outletQuantities === 'object') {
     const chosen = [];
+    const menuDetails = [];
     let total = 0;
     for (const [outlet, qty] of Object.entries(f.outletQuantities)) {
       const col = PRINT_OUTLET_QTY_COLUMNS[outlet];
       const n = Number(qty);
-      if (!col || qty === '' || qty === null || qty === undefined || Number.isNaN(n)) continue;
-      columnValues[col] = String(n);
+      if (qty === '' || qty === null || qty === undefined || Number.isNaN(n) || n <= 0) continue;
+      // Existing menu selections retain their dedicated numeric columns. New
+      // Julene menu types are still captured in the dropdown, total, item name,
+      // confirmation email, and the Details column without requiring a board
+      // schema change.
+      if (col) columnValues[col] = String(n);
       total += n;
       chosen.push(outlet);
+      menuDetails.push(`${outlet}: ${n}`);
     }
     if (chosen.length) {
       columnValues[PRINT_OUTLET_DROPDOWN] = { labels: chosen };
       columnValues[PRINT_TOTAL_QTY] = String(total);
+      columnValues[PRINT_DETAILS_COLUMN] = { text: menuDetails.join('\n') };
     }
   }
 
@@ -1196,17 +682,14 @@ async function createRoutedRequest({ category, fields, role, authEmail }) {
       ) { id name }
     }`;
 
-  let item = await findItemByRequestId(cfg, category, requestId);
-  const wasExisting = Boolean(item);
-  if (!item) {
-    const data = await mondayQuery(query, {
-      boardId: String(cfg.boardId),
-      groupId: cfg.group || null,
-      itemName: name,
-      columnValues: JSON.stringify(columnValues),
-    });
-    item = data.create_item;
-  }
+  const data = await mondayQuery(query, {
+    boardId: String(cfg.boardId),
+    groupId: cfg.group || null,
+    itemName: name,
+    columnValues: JSON.stringify(columnValues),
+  });
+
+  const item = data.create_item;
   const result = {
     ok: true,
     category,
@@ -1215,16 +698,10 @@ async function createRoutedRequest({ category, fields, role, authEmail }) {
     itemId: item.id,
     itemName: item.name,
     url: itemUrl(cfg.boardId, item.id),
-    requestId,
-    requestFamilyId: familyId,
-    idempotentReplay: wasExisting,
-    program: f.programItemId ? { id: f.programItemId, title: f.programTitle, url: f.programUrl } : null,
-    requestHubUrl: CONTRACT.urls.requests + '/app?view=myrequests',
-    launchHubUrl: CONTRACT.urls.launch + '/app?view=requests&q=' + encodeURIComponent(item.name || ''),
   };
 
-  // Attach uploaded files to the category's configured Monday Files column.
-  if (!wasExisting && cfg.fileColumn && Array.isArray(f.files) && f.files.length) {
+  // Attach uploaded reference files (best-effort; currently Creative only).
+  if (cfg.fileColumn && Array.isArray(f.files) && f.files.length) {
     const up = await uploadFilesToItem(item.id, cfg.fileColumn, f.files);
     result.filesAttached = up.filter((r) => r.ok).length;
     const failed = up.filter((r) => !r.ok);
@@ -1245,49 +722,27 @@ async function createRoutedRequest({ category, fields, role, authEmail }) {
       descParts.push('Linked creative request: ' + creativeUrl);
       const pf = {
         team: f.team,
-        outlet: f.outlet,
-        area: f.area,
         requesterEmail: f.email,
         ccEmail: f.ccEmail,
         dueDate: f.idealDueDate,
-        liveOrOnPropertyDate: f.liveOrOnPropertyDate || f.idealDueDate,
-        launchImpact: f.launchImpact || 'unreviewed',
-        launchWorkstream: f.launchWorkstream,
-        launchPriority: f.launchPriority,
-        programItemId: f.programItemId,
-        programTitle: f.programTitle,
-        programUrl: f.programUrl,
         itemDescription: f.procurementNotes || f.projectDescription || '',
         quantity: f.procurementQuantity,
         vendor: f.procurementVendor,
-        procurementOwnerId: f.procurementOwnerId,
-        estimateBasis: f.procurementEstimateBasis,
-        workingCostEstimate: f.procurementWorkingCostEstimate,
+        budget: f.procurementBudget,
         notes: descParts.join('\n\n'),
       };
-      assertCanonical(pf);
-      const childRequestId = childUuid(familyId, 'procurement');
       const pcv = buildColumnValues(pcfg, pf);
-      Object.assign(pcv, integrationValues('procurement', pcfg, pf, {
-        requestId: childRequestId, familyId, parentId: requestId, childType: 'procurement',
-        syncState: 'pending', createdAt, title: item.name,
-      }));
       pcv[PROC_LINK_COL] = { url: creativeUrl, text: 'Creative request' }; // clickable link back to creative
-      let procItem = await findItemByRequestId(pcfg, 'procurement', childRequestId);
-      const procWasExisting = Boolean(procItem);
-      if (!procItem) {
-        const pdata = await mondayQuery(
-          `mutation ($boardId: ID!, $itemName: String!, $columnValues: JSON!) {
-             create_item (board_id: $boardId, item_name: $itemName, column_values: $columnValues, create_labels_if_missing: true) { id name }
-           }`,
-          { boardId: String(pcfg.boardId), itemName: item.name, columnValues: JSON.stringify(pcv) }
-        );
-        procItem = pdata.create_item;
-      }
+      const pdata = await mondayQuery(
+        `mutation ($boardId: ID!, $itemName: String!, $columnValues: JSON!) {
+           create_item (board_id: $boardId, item_name: $itemName, column_values: $columnValues, create_labels_if_missing: true) { id name }
+         }`,
+        { boardId: String(pcfg.boardId), itemName: item.name, columnValues: JSON.stringify(pcv) }
+      );
+      const procItem = pdata.create_item;
       const procUrl = itemUrl(pcfg.boardId, procItem.id);
       result.procurementItemId = procItem.id;
       result.procurementUrl = procUrl;
-      result.procurementRequestId = childRequestId;
       // Clickable link on the creative item pointing to the procurement item.
       try {
         await mondayQuery(
@@ -1296,11 +751,7 @@ async function createRoutedRequest({ category, fields, role, authEmail }) {
         );
         result.linked = true;
       } catch (e) { result.linkWarning = 'Items created; link cell not set: ' + e.message; }
-      await updateIntegrationState('procurement', pcfg, pf, procItem, {
-        requestId: childRequestId, familyId, parentId: requestId, childType: 'procurement',
-        syncState: 'synced', createdAt, rawStatus: pcfg.defaultStatus,
-      });
-      if (!procWasExisting) await logAccess(f.email || 'unknown', 'Request submitted', pcfg.label, procItem.name + ' (from Creative)');
+      await logAccess(f.email || 'unknown', 'Request submitted', pcfg.label, procItem.name + ' (from Creative)');
     } catch (e) {
       result.procurementError = 'Creative request created, but the linked procurement item failed: ' + e.message;
     }
@@ -1313,48 +764,21 @@ async function createRoutedRequest({ category, fields, role, authEmail }) {
   if (category === 'creative' && String(f.contentType || '').toLowerCase() === 'social media' && f.socialPostDate) {
     try {
       const creativeUrl = itemUrl(cfg.boardId, item.id);
-      const sf = {
-        team: f.team,
-        outlet: f.outlet,
-        area: f.area,
-        requesterEmail: f.email,
-        requestedCompletionDate: f.idealDueDate,
-        socialPostDate: f.socialPostDate,
-        launchImpact: f.launchImpact || 'unreviewed',
-        launchWorkstream: f.launchWorkstream,
-        launchPriority: f.launchPriority,
-        programItemId: f.programItemId,
-        programTitle: f.programTitle,
-        programUrl: f.programUrl,
-      };
-      assertCanonical(sf);
-      const childRequestId = childUuid(familyId, 'social');
       const scv = {
         [SOCIAL_BOARD.statusColumn]: { label: SOCIAL_BOARD.defaultStatus },
         [SOCIAL_BOARD.postDateColumn]: { date: String(f.socialPostDate) },
         [SOCIAL_BOARD.linkToCreativeCol]: { url: creativeUrl, text: 'Creative request' },
       };
-      if (sf.outlet) scv[SOCIAL_BOARD.brandColumn] = { labels: [sf.outlet] };
-      if (sf.area) scv[SOCIAL_BOARD.areaColumn] = { labels: [sf.area] };
-      Object.assign(scv, integrationValues('social', SOCIAL_BOARD, sf, {
-        requestId: childRequestId, familyId, parentId: requestId, childType: 'social',
-        syncState: 'pending', createdAt, title: item.name, rawStatus: SOCIAL_BOARD.defaultStatus,
-      }));
-      let socialItem = await findItemByRequestId(SOCIAL_BOARD, 'social', childRequestId);
-      const socialWasExisting = Boolean(socialItem);
-      if (!socialItem) {
-        const sdata = await mondayQuery(
-          `mutation ($boardId: ID!, $groupId: String, $itemName: String!, $columnValues: JSON!) {
-             create_item (board_id: $boardId, group_id: $groupId, item_name: $itemName, column_values: $columnValues, create_labels_if_missing: true) { id name }
-           }`,
-          { boardId: String(SOCIAL_BOARD.boardId), groupId: SOCIAL_BOARD.group, itemName: item.name, columnValues: JSON.stringify(scv) }
-        );
-        socialItem = sdata.create_item;
-      }
+      const sdata = await mondayQuery(
+        `mutation ($boardId: ID!, $groupId: String, $itemName: String!, $columnValues: JSON!) {
+           create_item (board_id: $boardId, group_id: $groupId, item_name: $itemName, column_values: $columnValues, create_labels_if_missing: true) { id name }
+         }`,
+        { boardId: String(SOCIAL_BOARD.boardId), groupId: SOCIAL_BOARD.group, itemName: item.name, columnValues: JSON.stringify(scv) }
+      );
+      const socialItem = sdata.create_item;
       const socialUrl = itemUrl(SOCIAL_BOARD.boardId, socialItem.id);
       result.socialItemId = socialItem.id;
       result.socialUrl = socialUrl;
-      result.socialRequestId = childRequestId;
       // Clickable link on the creative item pointing to the social post.
       try {
         await mondayQuery(
@@ -1363,32 +787,18 @@ async function createRoutedRequest({ category, fields, role, authEmail }) {
         );
         result.socialLinked = true;
       } catch (e) { result.socialLinkWarning = 'Items created; social link cell not set: ' + e.message; }
-      await updateIntegrationState('social', SOCIAL_BOARD, sf, socialItem, {
-        requestId: childRequestId, familyId, parentId: requestId, childType: 'social',
-        syncState: 'synced', createdAt, rawStatus: SOCIAL_BOARD.defaultStatus,
-      });
-      if (!socialWasExisting) await logAccess(f.email || 'unknown', 'Request submitted', 'Social & Content', socialItem.name + ' (from Creative)');
+      await logAccess(f.email || 'unknown', 'Request submitted', 'Social & Content', socialItem.name + ' (from Creative)');
     } catch (e) {
       result.socialError = 'Creative request created, but the linked social post failed: ' + e.message;
     }
   }
 
-  const partial = Boolean(result.procurementError || result.socialError || result.linkWarning || result.socialLinkWarning);
-  await updateIntegrationState(category, cfg, f, item, {
-    requestId, familyId, parentId: null, syncState: partial ? 'partial' : 'synced',
-    syncErrorCode: partial ? 'GENERATED_CHILD_OR_LINK_PARTIAL' : null,
-    createdAt, rawStatus: cfg.defaultStatus || '',
-  });
-  result.syncState = partial ? 'partial' : 'synced';
-
   // Best-effort confirmation email — never block or fail the submission on it.
-  // An idempotent replay resumes integration work without emailing twice.
-  if (!wasExisting) {
-    const emailOutcome = await maybeSendConfirmation(category, cfg, f, item);
-    result.emailSent = Boolean(emailOutcome.sent);
-    if (emailOutcome.error) result.emailError = emailOutcome.error;
-    await logAccess(getRequesterEmail(f) || 'unknown', 'Request submitted', cfg.label, item.name);
-  }
+  const emailOutcome = await maybeSendConfirmation(category, cfg, f, item);
+  result.emailSent = Boolean(emailOutcome.sent);
+  if (emailOutcome.error) result.emailError = emailOutcome.error;
+
+  await logAccess(getRequesterEmail(f) || 'unknown', 'Request submitted', cfg.label, item.name);
 
   return result;
 }
@@ -1506,7 +916,7 @@ async function dashboardCounts({ role, email } = {}) {
       let open = 0;
       for (const it of items) {
         const brief = { name: it.name, url: itemUrl(cfg.boardId, it.id), category: cfg.label, categoryKey: key, status: it.status, due: it.due };
-        const bucket = bucketForStatus(key, it.status);
+        const bucket = bucketForStatus(it.status);
         const isOpen = bucket !== 'completed' && bucket !== null; // not done, not cancelled
         if (isOpen) {
           open += 1;
@@ -1669,30 +1079,11 @@ async function topRequesters({ role, email, days = 7, top = 3 } = {}) {
   return { ok: true, requesters, days };
 }
 
-function normalizeRequesterSearch(value) {
-  return String(value || '').toLowerCase().normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-}
-
-function requesterMatches(query, requesterEmail) {
-  const needle = normalizeRequesterSearch(query);
-  if (!needle) return true;
-  const emailText = String(requesterEmail || '');
-  const localPart = emailText.split('@')[0] || '';
-  const haystack = normalizeRequesterSearch(`${emailText} ${localPart}`);
-  return needle.split(/\s+/).every((token) => haystack.includes(token));
-}
-
-async function listBoardItems({ category, search, requester, status, cursor, limit = 25, role, email }) {
+async function listBoardItems({ category, search, status, cursor, limit = 25, role, email }) {
   const cfg = BOARDS[category];
   if (!cfg) throw badRequest(`Unknown category "${category}".`);
   const emailFilter = role === 'requester' ? String(email || '').trim().toLowerCase() : null;
-  const requesterFilter = String(requester || '').trim();
-  const cols = Array.from(new Set([
-    cfg.statusColumn, ...cfg.tableColumns,
-    ...(emailFilter ? [cfg.emailColumn] : []),
-  ]));
-  const queryLimit = requesterFilter ? 500 : limit;
+  const cols = Array.from(new Set([cfg.statusColumn, ...cfg.tableColumns, ...(emailFilter ? [cfg.emailColumn] : [])]));
 
   const rules = [];
   if (search && search.trim()) {
@@ -1714,7 +1105,7 @@ async function listBoardItems({ category, search, requester, status, cursor, lim
           items { id name created_at column_values (ids: $cols) { id text } }
         }
       }`;
-    const data = await mondayQuery(query, { cursor, cols, limit: queryLimit });
+    const data = await mondayQuery(query, { cursor, cols, limit });
     page = data.next_items_page;
   } else {
     const queryParams = rules.length ? { rules, operator: 'and' } : null;
@@ -1727,28 +1118,8 @@ async function listBoardItems({ category, search, requester, status, cursor, lim
           }
         }
       }`;
-    const data = await mondayQuery(query, { boardId: String(cfg.boardId), cols, limit: queryLimit, qp: queryParams });
+    const data = await mondayQuery(query, { boardId: String(cfg.boardId), cols, limit, qp: queryParams });
     page = data.boards[0].items_page;
-  }
-
-  // Collect matching pages before applying the normalized email predicate.
-  if (requesterFilter && !cursor) {
-    const allItems = [...(page.items || [])];
-    let nextCursor = page.cursor;
-    while (nextCursor) {
-      const next = await mondayQuery(
-        `query ($cursor: String!, $cols: [String!], $limit: Int!) {
-          next_items_page (cursor: $cursor, limit: $limit) {
-            cursor items { id name created_at column_values (ids: $cols) { id text } }
-          }
-        }`,
-        { cursor: nextCursor, cols, limit: 500 }
-      );
-      const nextPage = next.next_items_page;
-      allItems.push(...(nextPage.items || []));
-      nextCursor = nextPage.cursor;
-    }
-    page = { items: allItems, cursor: null };
   }
 
   let items = page.items.map((it) => {
@@ -1765,9 +1136,6 @@ async function listBoardItems({ category, search, requester, status, cursor, lim
   });
   // Exact-match safeguard so a requester never sees a near-miss email's items.
   if (emailFilter) items = items.filter((it) => (it.columns[cfg.emailColumn] || '').trim().toLowerCase() === emailFilter);
-  if (requesterFilter) {
-    items = items.filter((it) => requesterMatches(requesterFilter, it.columns[cfg.emailColumn]));
-  }
 
   return {
     ok: true,
@@ -1828,71 +1196,45 @@ export default async function handler(req, res) {
 
     // Access gate: data actions require a valid token issued by verify-email.
     // The token carries the signed-in email + role, which scopes what they see.
-    const GATED = new Set(['session', 'list-programs', 'list-procurement-owners', 'dashboard-counts', 'recent-submissions', 'list-board-items', 'create-routed-request', 'top-requesters']);
+    const GATED = new Set(['dashboard-counts', 'recent-submissions', 'list-board-items', 'create-routed-request', 'top-requesters']);
     let authRole = 'admin';
-    let scopeRole = 'admin';
     let authEmail = null;
-    let authPermissions = null;
     if (GATED.has(action)) {
-      const auth = await authenticateRequest(req, params.token);
+      const auth = verifyToken(params.token);
       if (!auth.valid) { res.status(401).json({ ok: false, error: 'Not authorized — please sign in again.', authRequired: true }); return; }
       authRole = auth.role || 'requester';
       authEmail = auth.email;
-      authPermissions = auth;
-      scopeRole = auth.requestVisibility === 'all' ? 'admin' : 'requester';
     }
 
     let result;
     switch (action) {
       case 'verify-email':
-        if (String(process.env.ALLOW_LEGACY_EMAIL_GATE || '').toLowerCase() !== 'true') {
-          res.status(410).json({ ok: false, error: 'Please use verified WorkOS sign-in.' }); return;
-        }
         result = await verifyEmailAction({ email: params.email });
         // Issue an HttpOnly session cookie so the Edge middleware can guard /app.
         if (result && result.approved && result.token && result.token !== 'open') {
           res.setHeader('Set-Cookie', `rh_session=${result.token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${12 * 60 * 60}`);
         }
         break;
-      case 'session':
-        result = {
-          ok: true, email: authEmail, role: authRole,
-          permissions: {
-            requestVisibility: authPermissions.requestVisibility || 'own',
-            launchAccess: authPermissions.launchAccess || 'None',
-            canTriageRequests: Boolean(authPermissions.canTriageRequests),
-            canManageIntegration: Boolean(authPermissions.canManageIntegration)
-          },
-          schemaVersion: SCHEMA_VERSION
-        };
-        break;
-      case 'list-programs':
-        result = { ok: true, programs: await listPrograms(), schemaVersion: SCHEMA_VERSION };
-        break;
-      case 'list-procurement-owners':
-        result = { ok: true, owners: await listProcurementOwners(), schemaVersion: SCHEMA_VERSION };
-        break;
       case 'create-routed-request':
         result = await createRoutedRequest({ category: params.category, fields: params.fields, role: authRole, authEmail });
         break;
       case 'dashboard-counts':
-        result = await dashboardCounts({ role: scopeRole, email: authEmail });
+        result = await dashboardCounts({ role: authRole, email: authEmail });
         break;
       case 'recent-submissions':
-        result = await recentSubmissions({ limit: params.limit ? Number(params.limit) : 15, role: scopeRole, email: authEmail, mine: Boolean(params.mine) });
+        result = await recentSubmissions({ limit: params.limit ? Number(params.limit) : 15, role: authRole, email: authEmail, mine: Boolean(params.mine) });
         break;
       case 'top-requesters':
-        result = await topRequesters({ role: scopeRole, email: authEmail, days: params.days ? Number(params.days) : 7, top: params.top ? Number(params.top) : 3 });
+        result = await topRequesters({ role: authRole, email: authEmail, days: params.days ? Number(params.days) : 7, top: params.top ? Number(params.top) : 3 });
         break;
       case 'list-board-items':
         result = await listBoardItems({
           category: params.category,
           search: params.search,
-          requester: params.requester,
           status: params.status,
           cursor: params.cursor,
           limit: params.limit ? Number(params.limit) : 25,
-          role: scopeRole,
+          role: authRole,
           email: authEmail,
         });
         break;

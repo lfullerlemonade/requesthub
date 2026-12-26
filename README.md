@@ -32,9 +32,9 @@ request-hub/
 
 | Category    | Board                          | Board ID     | Default status |
 |-------------|--------------------------------|--------------|----------------|
-| Procurement | Procurement Requests           | 18415967514  | New Request    |
+| Procurement | NEW_Procurement                | 18445352962  | Not started    |
 | Uniform     | Uniform Requests               | 18415985409  | New Request    |
-| Creative    | creative request new           | 18421786819  | New            |
+| Creative    | NEW_Creative                   | 18445352961  | Not started    |
 | Print       | Print Requests                 | 18421786829  | New            |
 
 All four boards live in the **Lemonade Hospitality** workspace. The Creative and

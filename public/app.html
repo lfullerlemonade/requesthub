@@ -417,17 +417,17 @@ const CATEGORIES = {
 };
 
 const COLUMN_LABELS = {
-  color_mm3ym1pj: 'Status', dropdown_mm57gkn3: 'Team', email_mm57tjxr: 'Requested By', dropdown_mm5rm01q: 'Outlet', numeric_mm3yee8z: 'Quantity', date_mm3yn5hj: 'Due Date',
+  core_status: 'Status', dropdown_mmadteps: 'Team', core_area: 'Area', email_mmadvbvz: 'Requested By', dropdown_mmadz1va: 'Outlet', quantity: 'Quantity', budget: 'Est. Cost', order_stage: 'Order Stage', core_due: 'Due Date',
   color_mm3yma9j: 'Status', dropdown_mm3y16t7: 'Uniform Type', dropdown_mm57xa91: 'Team', email_mm57fky2: 'Requested By', numeric_mm3ygc6y: 'Quantity', date_mm3y77nq: 'Due Date',
-  color_mm57d4mj: 'Status', dropdown_mm57r0h9: 'Content Type', dropdown_mm575bmp: 'Team', email_mm57jmf2: 'Requested By', date_mm57j8b: 'Ideal Due Date',
+  content_type: 'Content Type', dropdown_mmadstsj: 'Team', email_mmad5v90: 'Requested By',
   color_mm57d28j: 'Status', color_mm57egma: 'Print Type', dropdown_mm57k4ha: 'Team', email_mm57r2z6: 'Requested By', dropdown_mm57yjtk: 'Outlet(s)', numeric_mm57rqaq: 'Quantity', date_mm57f4h4: 'Needed By',
   color_mm09fjad: 'Status', dropdown_mm58q4be: 'Team', email_mm58rj16: 'Requested By', date_mm58gm0p: 'Event Date', multi_selectoxjp1hu4: 'Type of Event', short_textimp5o09l: 'Guest Count', short_textgjvu15x0: 'Location',
   color_mm3ztet1: 'Status', dropdown_mm58xgxs: 'Team', email_mm58xcf0: 'Requested By', date_mm3z4zk3: 'Due Date',
 };
 const STATUS_OPTIONS = {
-  procurement: ['New Request','Sourcing','Awaiting Design','Ready to Order','Ordered','In Transit','Delivered'],
+  procurement: ['Not started','Waiting','Ready to start','Working on it','Ready for Libby','Ready for Eddie','Stuck','On hold','Done'],
   uniform: ['New Request','Sourcing','Ordered','In Transit','Delivered'],
-  creative: ['New','Assigned','Working On It','Pending Review','Completed','Stuck'],
+  creative: ['Not started','Waiting','Ready to start','Working on it','Ready for Libby','Ready for Eddie','Stuck','On hold','Done'],
   print: ['New','In Progress','Printed'],
   beo: ['Working on it','Done','Stuck'],
   general: ['New Request','In Review','In Progress','On Hold','Completed','Cancelled'],
@@ -440,13 +440,15 @@ const STATUS_OPTIONS = {
 // a consistent meaning everywhere.
 const STATUS_COLORS = {
   procurement: {
-    'New Request': { bg:'var(--sand)', fg:'#7a6a2a' },
-    'Sourcing': { bg:'#fbe0c2', fg:'#99560f' },
-    'Awaiting Design': { bg:'#d9f2ee', fg:'#157a6e' },
-    'Ready to Order': { bg:'#ece4f7', fg:'#6a3fa0' },
-    'Ordered': { bg:'#dcebf9', fg:'#006eb6' },
-    'In Transit': { bg:'#fbe0ea', fg:'#a83368' },
-    'Delivered': { bg:'var(--green-bg)', fg:'var(--green)' },
+    'Not started': { bg:'#ececec', fg:'#5c5c5c' },
+    'Waiting': { bg:'var(--sand)', fg:'#7a6a2a' },
+    'Ready to start': { bg:'#d9f2ee', fg:'#157a6e' },
+    'Working on it': { bg:'#fbe0c2', fg:'#99560f' },
+    'Ready for Libby': { bg:'#e6eefc', fg:'#3d6395' },
+    'Ready for Eddie': { bg:'#dcebf9', fg:'#006eb6' },
+    'Stuck': { bg:'#fbe3e0', fg:'var(--red)' },
+    'On hold': { bg:'#fbe0ea', fg:'#a83368' },
+    'Done': { bg:'var(--green-bg)', fg:'var(--green)' },
   },
   uniform: {
     'New Request': { bg:'var(--sand)', fg:'#7a6a2a' },
@@ -456,12 +458,15 @@ const STATUS_COLORS = {
     'Delivered': { bg:'var(--green-bg)', fg:'var(--green)' },
   },
   creative: {
-    'New': { bg:'var(--sand)', fg:'#7a6a2a' },
-    'Assigned': { bg:'#ece4f7', fg:'#6a3fa0' },
-    'Working On It': { bg:'#dcebf9', fg:'#006eb6' },
-    'Pending Review': { bg:'#e2e8f0', fg:'#3d6395' },
-    'Completed': { bg:'var(--green-bg)', fg:'var(--green)' },
+    'Not started': { bg:'#ececec', fg:'#5c5c5c' },
+    'Waiting': { bg:'var(--sand)', fg:'#7a6a2a' },
+    'Ready to start': { bg:'#d9f2ee', fg:'#157a6e' },
+    'Working on it': { bg:'#fbe0c2', fg:'#99560f' },
+    'Ready for Libby': { bg:'#e6eefc', fg:'#3d6395' },
+    'Ready for Eddie': { bg:'#dcebf9', fg:'#006eb6' },
     'Stuck': { bg:'#fbe3e0', fg:'var(--red)' },
+    'On hold': { bg:'#fbe0ea', fg:'#a83368' },
+    'Done': { bg:'var(--green-bg)', fg:'var(--green)' },
   },
   print: {
     'New': { bg:'var(--sand)', fg:'#7a6a2a' },

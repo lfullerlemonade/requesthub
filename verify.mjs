@@ -114,8 +114,8 @@ assert.deepEqual(payload.program, {
 
 const creates = calls.filter((call) => call.query.includes('create_item') && call.variables.boardId);
 const byBoard = Object.fromEntries(creates.map((call) => [String(call.variables.boardId), JSON.parse(call.variables.columnValues)]));
-const root = byBoard['18421786819'];
-const procurement = byBoard['18415967514'];
+const root = byBoard['18445352961'];
+const procurement = byBoard['18445352962'];
 const social = byBoard['18409075892'];
 
 assert.equal(root.text_mm5wqsp4, requestId);
@@ -179,7 +179,7 @@ await handler({
 }, res);
 assert.equal(res.statusCode, 200);
 const photoCreate = calls.slice(photoCallStart).find((call) =>
-  call.query.includes('create_item') && String(call.variables.boardId) === '18421786819');
+  call.query.includes('create_item') && String(call.variables.boardId) === '18445352961');
 assert.ok(photoCreate, 'Photography request should create a Creative item');
 const photoColumns = JSON.parse(photoCreate.variables.columnValues);
 assert.deepEqual(photoColumns.dropdown_mm5ww6cx, { labels: ['Website', 'Organic Social', 'Paid Social / Advertising'] });
@@ -200,7 +200,7 @@ await handler({
 }, res);
 assert.equal(res.statusCode, 200);
 const procurementCreate = calls.slice(procurementCallStart).find((call) =>
-  call.query.includes('create_item') && String(call.variables.boardId) === '18415967514');
+  call.query.includes('create_item') && String(call.variables.boardId) === '18445352962');
 assert.ok(procurementCreate, 'Procurement request should create a Procurement item');
 const procurementColumns = JSON.parse(procurementCreate.variables.columnValues);
 assert.equal(procurementColumns.numeric_mm5r88qe, '3750.00');

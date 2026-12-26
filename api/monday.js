@@ -29,9 +29,9 @@ const CANONICAL = {
 // board; these columns give Request Hub and Launch Hub a stable cross-board
 // identity and one place to read launch-triage and sync state.
 const INTEGRATION_COLUMNS = {
-  procurement: { requestId: 'text_mm5wntm5', familyId: 'text_mm5w38ba', parentId: 'text_mm5wtk63', metadata: 'long_text_mm5wq9ad', sync: 'color_mm5w7jyt', impact: 'color_mm5w26kz', workstream: 'dropdown_mm5w387t', priority: 'dropdown_mm5wy493', outlet: 'dropdown_mm5rm01q', liveDate: 'date_mm5rp6zz' },
+  procurement: { requestId: 'text_mmadp006', familyId: 'text_mmad8jz4', parentId: 'text_mmad7az8', metadata: 'long_text_mmad8hcs', sync: 'color_mmadh3jn', impact: 'color_mmadjwwj', workstream: 'dropdown_mmadkcrp', priority: 'dropdown_mmad9q', outlet: 'dropdown_mmadz1va', liveDate: 'date_mmadqc67' },
   uniform: { requestId: 'text_mm5wbqvp', familyId: 'text_mm5wx47v', parentId: 'text_mm5wc30d', metadata: 'long_text_mm5wc32c', sync: 'color_mm5wpba9', impact: 'color_mm5wc10g', workstream: 'dropdown_mm5w73fh', priority: 'dropdown_mm5warg5', outlet: 'dropdown_mm5w45ch', liveDate: 'date_mm5wbgg7' },
-  creative: { requestId: 'text_mm5wqsp4', familyId: 'text_mm5wfmqh', parentId: 'text_mm5wmdz5', metadata: 'long_text_mm5wp47w', sync: 'color_mm5w49ps', impact: 'color_mm5wbn6p', workstream: 'dropdown_mm5w7tfp', priority: 'dropdown_mm5wepat', outlet: 'dropdown_mm5ww1g9', liveDate: 'date_mm5w7dnp' },
+  creative: { requestId: 'text_mmadsezq', familyId: 'text_mmad119z', parentId: 'text_mmad3j0d', metadata: 'long_text_mmad6z2a', sync: 'color_mmadvh79', impact: 'color_mmad51jj', workstream: 'dropdown_mmad85g9', priority: 'dropdown_mmadk25w', outlet: 'dropdown_mmadzg3', liveDate: 'date_mmadgct0' },
   print: { requestId: 'text_mm5wt9p', familyId: 'text_mm5w7tar', parentId: 'text_mm5wx3fr', metadata: 'long_text_mm5w4dp2', sync: 'color_mm5w8yyk', impact: 'color_mm5whzzn', workstream: 'dropdown_mm5wj7fx', priority: 'dropdown_mm5wa0zf', outlet: 'dropdown_mm5w922e', liveDate: 'date_mm5w30md' },
   beo: { requestId: 'text_mm5wfkf9', familyId: 'text_mm5wdmv3', parentId: 'text_mm5w9y9t', metadata: 'long_text_mm5wzmnn', sync: 'color_mm5wpwz8', impact: 'color_mm5wsh2r', workstream: 'dropdown_mm5wrh1k', priority: 'dropdown_mm5wdebr', outlet: 'dropdown_mm5wky56', requestedDate: 'date_mm5w4zkh', liveDate: 'date_mm58gm0p' },
   general: { requestId: 'text_mm5wn6sp', familyId: 'text_mm5wsfss', parentId: 'text_mm5wb7q0', metadata: 'long_text_mm5we3k5', sync: 'color_mm5wdpyy', impact: 'color_mm5wyv4t', workstream: 'dropdown_mm5wp336', priority: 'dropdown_mm5w4h88', outlet: 'dropdown_mm5wghtf', liveDate: 'date_mm5w8rdq' },
@@ -48,34 +48,34 @@ Object.assign(INTEGRATION_COLUMNS, CONTRACT.integrationColumns);
 const BOARDS = {
   procurement: {
     label: 'Procurement',
-    boardId: 18415967514,
-    group: null,
-    statusColumn: 'color_mm3ym1pj',
-    defaultStatus: 'New Request',
-    emailColumn: 'email_mm57tjxr',      // requester-email column, used to scope requesters to their own items
+    boardId: 18445352962,              // NEW_Procurement
+    group: 'group_mmaa15pn',           // "New Requests"
+    statusColumn: 'core_status',
+    defaultStatus: 'Not started',
+    emailColumn: 'email_mmadvbvz',      // requester-email column, used to scope requesters to their own items
     emailFieldKey: 'requesterEmail',
-    dateColumn: 'date_mm3yn5hj',        // due date — powers Overdue / Due This Week
-    teamColumn: 'dropdown_mm57gkn3',    // Team — powers "open by team" chart
-    fileColumn: 'file_mm3ygsy5',        // supporting documents land in Monday's Attachments / Files area
-    tableColumns: ['color_mm3ym1pj', 'dropdown_mm57gkn3', 'dropdown_mm5znnsw', 'email_mm57tjxr', 'dropdown_mm5rm01q', 'numeric_mm3yee8z', 'numeric_mm5r88qe', 'dropdown_mm5yhppt', 'date_mm3yn5hj'],
+    dateColumn: 'core_due',             // due date — powers Overdue / Due This Week
+    teamColumn: 'dropdown_mmadteps',    // Team — powers "open by team" chart
+    fileColumn: 'files',                // supporting documents land in Monday's Attachments / Files area
+    notesColumn: 'core_notes',
+    // Intake detail the NEW_ board has no dedicated column for. Appended to
+    // Notes as "Label: value" lines rather than adding a column each.
+    notesFold: ['department', 'itemDescription', 'budget', 'estimateBasis'],
+    tableColumns: ['core_status', 'dropdown_mmadteps', 'core_area', 'email_mmadvbvz', 'dropdown_mmadz1va', 'quantity', 'budget', 'order_stage', 'core_due'],
     fields: [
       { key: 'name', column: 'name', kind: 'name' },
-      { key: 'department', column: 'text_mm3ytbvq', kind: 'text' },
-      { key: 'itemDescription', column: 'text_mm3y2353', kind: 'text' },
-      { key: 'quantity', column: 'numeric_mm3yee8z', kind: 'numbers' },
-      { key: 'vendor', column: 'text_mm3yng56', kind: 'text' },
-      { key: 'budget', column: 'text_mm3ypbsb', kind: 'text' },               // Legacy/backward-compatible budget field
-      { key: 'workingCostEstimate', column: 'numeric_mm5r88qe', kind: 'numbers' },
-      { key: 'estimateBasis', column: 'dropdown_mm5yhppt', kind: 'dropdown' },
-      { key: 'dueDate', column: 'date_mm3yn5hj', kind: 'date' },
-      { key: 'requesterEmail', column: 'email_mm57tjxr', kind: 'email' },
-      { key: 'ccEmail', column: 'email_mm578ffm', kind: 'email' },   // "Also Notify" — optional extra recipient
-      { key: 'team', column: 'dropdown_mm57gkn3', kind: 'dropdown' },
-      { key: 'outlet', column: 'dropdown_mm5rm01q', kind: 'dropdown' },
-      { key: 'area', column: 'dropdown_mm5znnsw', kind: 'dropdown' },
-      { key: 'procurementOwnerId', column: 'multiple_person_mm5rbst0', kind: 'people' },
-      { key: 'liveOrOnPropertyDate', column: 'date_mm5rp6zz', kind: 'date' },
-      { key: 'notes', column: 'long_text_mm3y661f', kind: 'long_text' },
+      { key: 'quantity', column: 'quantity', kind: 'numbers' },
+      { key: 'vendor', column: 'vendor', kind: 'text' },
+      { key: 'workingCostEstimate', column: 'budget', kind: 'numbers' },
+      { key: 'dueDate', column: 'core_due', kind: 'date' },
+      { key: 'requesterEmail', column: 'email_mmadvbvz', kind: 'email' },
+      { key: 'ccEmail', column: 'email_mmad7rmq', kind: 'email' },   // "Also Notify" — optional extra recipient
+      { key: 'team', column: 'dropdown_mmadteps', kind: 'dropdown' },
+      { key: 'outlet', column: 'dropdown_mmadz1va', kind: 'dropdown' },
+      { key: 'area', column: 'core_area', kind: 'dropdown' },
+      { key: 'procurementOwnerId', column: 'core_owner', kind: 'people' },
+      { key: 'liveOrOnPropertyDate', column: 'date_mmadqc67', kind: 'date' },
+      { key: 'notes', column: 'core_notes', kind: 'long_text' },
     ],
   },
   uniform: {
@@ -108,32 +108,32 @@ const BOARDS = {
   },
   creative: {
     label: 'Creative',
-    boardId: 18421786819, // "creative request new"
-    group: null,
-    statusColumn: 'color_mm57d4mj',
-    defaultStatus: 'New',
-    emailColumn: 'email_mm57jmf2',
+    boardId: 18445352961, // NEW_Creative
+    group: 'group_mmaanvk7', // "New Requests"
+    statusColumn: 'core_status',
+    defaultStatus: 'Not started',
+    emailColumn: 'email_mmad5v90',
     emailFieldKey: 'email',
-    dateColumn: 'date_mm57j8b',
-    teamColumn: 'dropdown_mm575bmp',
-    fileColumn: 'file_mm57s5z7', // uploaded reference files land here
-    tableColumns: ['color_mm57d4mj', 'dropdown_mm57r0h9', 'dropdown_mm575bmp', 'email_mm57jmf2', 'date_mm57j8b'],
+    dateColumn: 'core_due',
+    teamColumn: 'dropdown_mmadstsj',
+    fileColumn: 'files', // uploaded reference files land here
+    notesColumn: 'core_notes',
+    // Intake detail the NEW_ board has no dedicated column for. Appended to
+    // Notes as "Label: value" lines rather than adding a column each.
+    notesFold: ['departmentOutlet', 'referenceLinks', 'intendedUsage', 'photographerVideographer', 'estimatedBudget'],
+    tableColumns: ['core_status', 'content_type', 'dropdown_mmadstsj', 'core_area', 'email_mmad5v90', 'core_due'],
     fields: [
       { key: 'name', column: 'name', kind: 'name' },
-      { key: 'contentType', column: 'dropdown_mm57r0h9', kind: 'dropdown' },
-      { key: 'departmentOutlet', column: 'text_mm57mzz2', kind: 'text' },
-      { key: 'email', column: 'email_mm57jmf2', kind: 'email' },
-      { key: 'ccEmail', column: 'email_mm57x2pd', kind: 'email' },   // "Also Notify" — optional extra recipient
-      { key: 'team', column: 'dropdown_mm575bmp', kind: 'dropdown' },
-      { key: 'outlet', column: 'dropdown_mm5ww1g9', kind: 'dropdown' },
-      { key: 'area', column: 'dropdown_mm5zr07b', kind: 'dropdown' },
-      { key: 'liveOrOnPropertyDate', column: 'date_mm5w7dnp', kind: 'date' },
-      { key: 'idealDueDate', column: 'date_mm57j8b', kind: 'date' },
-      { key: 'projectDescription', column: 'long_text_mm57wa18', kind: 'long_text' },
-      { key: 'referenceLinks', column: 'long_text_mm57mky2', kind: 'long_text' },
-      { key: 'intendedUsage', column: 'dropdown_mm5ww6cx', kind: 'dropdown' },
-      { key: 'photographerVideographer', column: 'text_mm5wnab3', kind: 'text' },
-      { key: 'estimatedBudget', column: 'numeric_mm5wrdh9', kind: 'numbers' },
+      { key: 'contentType', column: 'content_type', kind: 'dropdown' },
+      { key: 'email', column: 'email_mmad5v90', kind: 'email' },
+      { key: 'ccEmail', column: 'email_mmad90ch', kind: 'email' },   // "Also Notify" — optional extra recipient
+      { key: 'team', column: 'dropdown_mmadstsj', kind: 'dropdown' },
+      { key: 'outlet', column: 'dropdown_mmadzg3', kind: 'dropdown' },
+      { key: 'area', column: 'core_area', kind: 'dropdown' },
+      { key: 'liveOrOnPropertyDate', column: 'date_mmadgct0', kind: 'date' },
+      { key: 'idealDueDate', column: 'core_due', kind: 'date' },
+      { key: 'projectDescription', column: 'core_notes', kind: 'long_text' },
+      { key: 'requesterName', column: 'requested_by', kind: 'text' },
     ],
   },
   print: {
@@ -254,7 +254,7 @@ const SOCIAL_BOARD = {
   areaColumn: 'dropdown_mm5z3tvk',    // Area / Department — shared launch taxonomy
   linkToCreativeCol: 'link_mm58rtg',  // "Linked Creative Request" on the Social board
 };
-const CREATIVE_SOCIAL_LINK_COL = 'link_mm58hayh'; // "Linked Social Post" on the Creative board
+const CREATIVE_SOCIAL_LINK_COL = 'link_mmad1kay'; // "Linked Social Post" on NEW_Creative
 
 // Business Card is a Creative content type that routes to its own board
 // (18127686590) with a distinct field set. That board tracks state via groups,
@@ -306,7 +306,7 @@ const EMAIL_LABELS = {
   uniformType: 'Uniform type', departmentRole: 'Department / role',
   requirements: 'Specific requirements', sizeRequirements: 'Size requirements',
   contentType: 'Content type', departmentOutlet: 'Department / outlet',
-  idealDueDate: 'Ideal due date', projectDescription: 'Project description',
+  idealDueDate: 'Ideal due date', projectDescription: 'Project description', referenceLinks: 'Reference links',
   printType: 'Type', details: 'Details', neededBy: 'Needed by',
   requesterName: 'Requester name', requesterEmail: 'Email', email: 'Email',
   ccEmail: 'Also notify', team: 'Team', outlet: 'Outlet / area', area: 'Area / department', programTitle: 'Program / initiative',
@@ -459,9 +459,9 @@ async function uploadFilesToItem(itemId, fileColumn, files) {
 const BUCKETS = ['active', 'review', 'progress', 'completed'];
 
 const STATUS_NORMALIZATION = {
-  procurement: { 'New Request': 'new', Sourcing: 'in_progress', 'Working On Design': 'in_progress', 'Ready to Order': 'waiting', Ordered: 'in_progress', 'In Transit': 'in_progress', Delivered: 'complete' },
+  procurement: { 'Not started': 'new', Waiting: 'waiting', 'Ready to start': 'planned', 'Working on it': 'in_progress', 'Ready for Libby': 'waiting', 'Ready for Eddie': 'waiting', Stuck: 'blocked', 'On hold': 'waiting', Done: 'complete' },
   uniform: { 'New Request': 'new', Sourcing: 'in_progress', Ordered: 'in_progress', 'In Transit': 'in_progress', Delivered: 'complete' },
-  creative: { New: 'new', Assigned: 'planned', 'Working On It': 'in_progress', 'Pending Review': 'waiting', Stuck: 'blocked', Completed: 'complete' },
+  creative: { 'Not started': 'new', Waiting: 'waiting', 'Ready to start': 'planned', 'Working on it': 'in_progress', 'Ready for Libby': 'waiting', 'Ready for Eddie': 'waiting', Stuck: 'blocked', 'On hold': 'waiting', Done: 'complete' },
   print: { New: 'new', 'In Progress': 'in_progress', Printed: 'complete' },
   beo: { '': 'new', 'Working on it': 'in_progress', Stuck: 'blocked', Done: 'complete' },
   general: { 'New Request': 'new', 'In Progress': 'in_progress', 'In Review': 'waiting', 'On Hold': 'waiting', Completed: 'complete', Cancelled: 'cancelled' },
@@ -694,6 +694,23 @@ function buildColumnValues(cfg, fields) {
         break;
       default:
         break;
+    }
+  }
+  // Fold intake detail that has no dedicated column on the target board into
+  // the Notes column as "Label: value" lines, so nothing the requester typed is
+  // silently dropped when a board carries fewer columns than the form collects.
+  if (cfg.notesColumn && Array.isArray(cfg.notesFold) && cfg.notesFold.length) {
+    const folded = [];
+    for (const key of cfg.notesFold) {
+      const raw = fields[key];
+      if (raw === undefined || raw === null) continue;
+      const value = Array.isArray(raw) ? raw.join(', ') : String(raw);
+      if (!value.trim()) continue;
+      folded.push(`${EMAIL_LABELS[key] || key}: ${value}`);
+    }
+    if (folded.length) {
+      const already = (cv[cfg.notesColumn] && cv[cfg.notesColumn].text) ? cv[cfg.notesColumn].text + '\n\n' : '';
+      cv[cfg.notesColumn] = { text: already + folded.join('\n') };
     }
   }
   // Set the default workflow status on creation — but only if the board defines
@@ -1245,8 +1262,8 @@ async function createRoutedRequest({ category, fields, role, authEmail }) {
   // Creative → Procurement: when a creative request also needs procurement,
   // spin up a matching, trackable item on the Procurement board and link them.
   if (category === 'creative' && String(f.requiresProcurement || '').toLowerCase() === 'yes') {
-    const CREATIVE_LINK_COL = 'link_mm58mcm8';   // "Linked Procurement" (link) on the Creative board
-    const PROC_LINK_COL = 'link_mm58nys4';       // "Linked Creative" (link) on the Procurement board
+    const CREATIVE_LINK_COL = 'link_mmadzczf';   // "Linked Order" (link) on NEW_Creative
+    const PROC_LINK_COL = 'link_mmadg2n3';       // "Linked Design Request" (link) on NEW_Procurement
     try {
       const pcfg = BOARDS.procurement;
       const creativeUrl = itemUrl(cfg.boardId, item.id);

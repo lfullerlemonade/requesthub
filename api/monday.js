@@ -29,9 +29,9 @@ const CANONICAL = {
 // board; these columns give Request Hub and Launch Hub a stable cross-board
 // identity and one place to read launch-triage and sync state.
 const INTEGRATION_COLUMNS = {
-  procurement: { requestId: 'text_mmadp006', familyId: 'text_mmad8jz4', parentId: 'text_mmad7az8', metadata: 'long_text_mmad8hcs', sync: 'color_mmadh3jn', impact: 'color_mmadjwwj', workstream: 'dropdown_mmadkcrp', priority: 'dropdown_mmad9q', outlet: 'dropdown_mmadz1va', liveDate: 'date_mmadqc67' },
+  procurement: { requestId: 'text_mmadp006' },
   uniform: { requestId: 'text_mm5wbqvp', familyId: 'text_mm5wx47v', parentId: 'text_mm5wc30d', metadata: 'long_text_mm5wc32c', sync: 'color_mm5wpba9', impact: 'color_mm5wc10g', workstream: 'dropdown_mm5w73fh', priority: 'dropdown_mm5warg5', outlet: 'dropdown_mm5w45ch', liveDate: 'date_mm5wbgg7' },
-  creative: { requestId: 'text_mmadsezq', familyId: 'text_mmad119z', parentId: 'text_mmad3j0d', metadata: 'long_text_mmad6z2a', sync: 'color_mmadvh79', impact: 'color_mmad51jj', workstream: 'dropdown_mmad85g9', priority: 'dropdown_mmadk25w', outlet: 'dropdown_mmadzg3', liveDate: 'date_mmadgct0' },
+  creative: { requestId: 'text_mmadsezq' },
   print: { requestId: 'text_mm5wt9p', familyId: 'text_mm5w7tar', parentId: 'text_mm5wx3fr', metadata: 'long_text_mm5w4dp2', sync: 'color_mm5w8yyk', impact: 'color_mm5whzzn', workstream: 'dropdown_mm5wj7fx', priority: 'dropdown_mm5wa0zf', outlet: 'dropdown_mm5w922e', liveDate: 'date_mm5w30md' },
   beo: { requestId: 'text_mm5wfkf9', familyId: 'text_mm5wdmv3', parentId: 'text_mm5w9y9t', metadata: 'long_text_mm5wzmnn', sync: 'color_mm5wpwz8', impact: 'color_mm5wsh2r', workstream: 'dropdown_mm5wrh1k', priority: 'dropdown_mm5wdebr', outlet: 'dropdown_mm5wky56', requestedDate: 'date_mm5w4zkh', liveDate: 'date_mm58gm0p' },
   general: { requestId: 'text_mm5wn6sp', familyId: 'text_mm5wsfss', parentId: 'text_mm5wb7q0', metadata: 'long_text_mm5we3k5', sync: 'color_mm5wdpyy', impact: 'color_mm5wyv4t', workstream: 'dropdown_mm5wp336', priority: 'dropdown_mm5w4h88', outlet: 'dropdown_mm5wghtf', liveDate: 'date_mm5w8rdq' },
@@ -120,7 +120,7 @@ const BOARDS = {
     notesColumn: 'core_notes',
     // Intake detail the NEW_ board has no dedicated column for. Appended to
     // Notes as "Label: value" lines rather than adding a column each.
-    notesFold: ['departmentOutlet', 'referenceLinks', 'intendedUsage', 'photographerVideographer', 'estimatedBudget'],
+    notesFold: ['departmentOutlet', 'socialPostDate', 'referenceLinks', 'intendedUsage', 'photographerVideographer', 'estimatedBudget'],
     tableColumns: ['core_status', 'content_type', 'dropdown_mmadstsj', 'core_area', 'email_mmad5v90', 'core_due'],
     fields: [
       { key: 'name', column: 'name', kind: 'name' },
@@ -239,22 +239,6 @@ const PRINT_OUTLET_DROPDOWN = 'dropdown_mm57yjtk';
 const PRINT_TOTAL_QTY = 'numeric_mm57rqaq';
 const PRINT_DETAILS_COLUMN = 'long_text_mm57nbb6';
 
-// Creative → Social handoff. When a Creative request is for social media, spin
-// up a linked post on the Social & Content board (18409075892) carrying the
-// target post date, so scheduling sees it on the calendar right away. The two
-// items are cross-linked so you can jump from the post to the finished asset.
-const SOCIAL_BOARD = {
-  label: 'Social & Content',
-  boardId: 18409075892,
-  group: 'group_mm2fkwqn',            // "Upcoming Posts"
-  statusColumn: 'color_mm2f40w0',
-  defaultStatus: 'Draft',             // asset not produced yet
-  postDateColumn: 'date_mm2fwsds',    // "Post Date"
-  brandColumn: 'dropdown_mm2f9ncb',   // canonical outlet/brand
-  areaColumn: 'dropdown_mm5z3tvk',    // Area / Department — shared launch taxonomy
-  linkToCreativeCol: 'link_mm58rtg',  // "Linked Creative Request" on the Social board
-};
-const CREATIVE_SOCIAL_LINK_COL = 'link_mmad1kay'; // "Linked Social Post" on NEW_Creative
 
 // Business Card is a Creative content type that routes to its own board
 // (18127686590) with a distinct field set. That board tracks state via groups,
@@ -311,8 +295,6 @@ const EMAIL_LABELS = {
   requesterName: 'Requester name', requesterEmail: 'Email', email: 'Email',
   ccEmail: 'Also notify', team: 'Team', outlet: 'Outlet / area', area: 'Area / department', programTitle: 'Program / initiative',
   liveOrOnPropertyDate: 'Live / on property', requestedCompletionDate: 'Requested completion',
-  requiresProcurement: 'Requires procurement', procurementNotes: 'What to procure',
-  procurementEstimateBasis: 'Procurement estimate basis', procurementWorkingCostEstimate: 'Procurement working cost estimate',
   intendedUsage: 'Intended usage', photographerVideographer: 'Photographer / videographer', estimatedBudget: 'Estimated budget',
   socialPostDate: 'Date to post',
   cardholderName: 'Full name (on card)', personRequesting: 'Person requesting', jobTitle: 'Job title',
@@ -552,10 +534,6 @@ function validateCreationFields(category, fields) {
     if (!fields.procurementOwnerId) missing.push('procurement owner');
     validateProcurementEstimate(fields.estimateBasis, fields.workingCostEstimate);
   }
-  if (category === 'creative' && String(fields.requiresProcurement || '').toLowerCase() === 'yes') {
-    if (!fields.procurementOwnerId) missing.push('procurement owner');
-    validateProcurementEstimate(fields.procurementEstimateBasis, fields.procurementWorkingCostEstimate);
-  }
   if (missing.length) throw badRequest(`Missing required integration field(s): ${missing.join(', ')}.`);
 }
 
@@ -621,15 +599,16 @@ function integrationMetadata(category, cfg, fields, ctx) {
 }
 
 function integrationValues(category, cfg, fields, ctx) {
-  const cols = INTEGRATION_COLUMNS[category];
+  const cols = INTEGRATION_COLUMNS[category] || {};
   const meta = integrationMetadata(category, cfg, fields, ctx);
-  const cv = {
-    [cols.requestId]: ctx.requestId,
-    [cols.familyId]: ctx.familyId,
-    [cols.metadata]: { text: JSON.stringify(meta) },
-    [cols.sync]: { label: meta.syncState === 'synced' ? 'Synced' : meta.syncState === 'partial' ? 'Partial' : meta.syncState === 'error' ? 'Error' : 'Pending' },
-  };
-  if (ctx.parentId) cv[cols.parentId] = ctx.parentId;
+  // Every column here is optional. A board only carries the integration
+  // columns it actually needs, so write a key only when the board defines one.
+  const cv = {};
+  if (cols.requestId) cv[cols.requestId] = ctx.requestId;
+  if (cols.familyId) cv[cols.familyId] = ctx.familyId;
+  if (cols.metadata) cv[cols.metadata] = { text: JSON.stringify(meta) };
+  if (cols.sync) cv[cols.sync] = { label: meta.syncState === 'synced' ? 'Synced' : meta.syncState === 'partial' ? 'Partial' : meta.syncState === 'error' ? 'Error' : 'Pending' };
+  if (cols.parentId && ctx.parentId) cv[cols.parentId] = ctx.parentId;
   if (cols.impact) cv[cols.impact] = { label: meta.launchImpact === 'operational_only' ? 'Operational Only' : meta.launchImpact === 'launch_related' ? 'Launch Related' : 'Unreviewed' };
   if (cols.workstream && fields.launchWorkstream) cv[cols.workstream] = { labels: [fields.launchWorkstream] };
   if (cols.priority && fields.launchPriority) cv[cols.priority] = { labels: [fields.launchPriority] };
@@ -1159,8 +1138,7 @@ async function createRoutedRequest({ category, fields, role, authEmail }) {
   const cfg = BOARDS[category];
   if (!cfg) throw badRequest(`Unknown category "${category}".`);
   const f = f0;
-  const createsProcurement = category === 'procurement'
-    || (category === 'creative' && String(f.requiresProcurement || '').toLowerCase() === 'yes');
+  const createsProcurement = category === 'procurement';
   if (createsProcurement) {
     const ownerId = String(f.procurementOwnerId || '').trim();
     const owners = await listProcurementOwners();
@@ -1259,152 +1237,10 @@ async function createRoutedRequest({ category, fields, role, authEmail }) {
     if (failed.length) result.fileErrors = failed.map((x) => `${x.name}: ${x.error}`);
   }
 
-  // Creative → Procurement: when a creative request also needs procurement,
-  // spin up a matching, trackable item on the Procurement board and link them.
-  if (category === 'creative' && String(f.requiresProcurement || '').toLowerCase() === 'yes') {
-    const CREATIVE_LINK_COL = 'link_mmadzczf';   // "Linked Order" (link) on NEW_Creative
-    const PROC_LINK_COL = 'link_mmadg2n3';       // "Linked Design Request" (link) on NEW_Procurement
-    try {
-      const pcfg = BOARDS.procurement;
-      const creativeUrl = itemUrl(cfg.boardId, item.id);
-      const descParts = [];
-      if (f.projectDescription) descParts.push(String(f.projectDescription));
-      if (f.procurementNotes) descParts.push('Needs procured: ' + String(f.procurementNotes));
-      descParts.push('Linked creative request: ' + creativeUrl);
-      const pf = {
-        team: f.team,
-        outlet: f.outlet,
-        area: f.area,
-        requesterEmail: f.email,
-        ccEmail: f.ccEmail,
-        dueDate: f.idealDueDate,
-        liveOrOnPropertyDate: f.liveOrOnPropertyDate || f.idealDueDate,
-        launchImpact: f.launchImpact || 'unreviewed',
-        launchWorkstream: f.launchWorkstream,
-        launchPriority: f.launchPriority,
-        programItemId: f.programItemId,
-        programTitle: f.programTitle,
-        programUrl: f.programUrl,
-        itemDescription: f.procurementNotes || f.projectDescription || '',
-        quantity: f.procurementQuantity,
-        vendor: f.procurementVendor,
-        procurementOwnerId: f.procurementOwnerId,
-        estimateBasis: f.procurementEstimateBasis,
-        workingCostEstimate: f.procurementWorkingCostEstimate,
-        notes: descParts.join('\n\n'),
-      };
-      assertCanonical(pf);
-      const childRequestId = childUuid(familyId, 'procurement');
-      const pcv = buildColumnValues(pcfg, pf);
-      Object.assign(pcv, integrationValues('procurement', pcfg, pf, {
-        requestId: childRequestId, familyId, parentId: requestId, childType: 'procurement',
-        syncState: 'pending', createdAt, title: item.name,
-      }));
-      pcv[PROC_LINK_COL] = { url: creativeUrl, text: 'Creative request' }; // clickable link back to creative
-      let procItem = await findItemByRequestId(pcfg, 'procurement', childRequestId);
-      const procWasExisting = Boolean(procItem);
-      if (!procItem) {
-        const pdata = await mondayQuery(
-          `mutation ($boardId: ID!, $itemName: String!, $columnValues: JSON!) {
-             create_item (board_id: $boardId, item_name: $itemName, column_values: $columnValues, create_labels_if_missing: true) { id name }
-           }`,
-          { boardId: String(pcfg.boardId), itemName: item.name, columnValues: JSON.stringify(pcv) }
-        );
-        procItem = pdata.create_item;
-      }
-      const procUrl = itemUrl(pcfg.boardId, procItem.id);
-      result.procurementItemId = procItem.id;
-      result.procurementUrl = procUrl;
-      result.procurementRequestId = childRequestId;
-      // Clickable link on the creative item pointing to the procurement item.
-      try {
-        await mondayQuery(
-          `mutation ($b: ID!, $i: ID!, $cv: JSON!) { change_multiple_column_values (board_id: $b, item_id: $i, column_values: $cv) { id } }`,
-          { b: String(cfg.boardId), i: String(item.id), cv: JSON.stringify({ [CREATIVE_LINK_COL]: { url: procUrl, text: 'Procurement request' } }) }
-        );
-        result.linked = true;
-      } catch (e) { result.linkWarning = 'Items created; link cell not set: ' + e.message; }
-      await updateIntegrationState('procurement', pcfg, pf, procItem, {
-        requestId: childRequestId, familyId, parentId: requestId, childType: 'procurement',
-        syncState: 'synced', createdAt, rawStatus: pcfg.defaultStatus,
-      });
-      if (!procWasExisting) await logAccess(f.email || 'unknown', 'Request submitted', pcfg.label, procItem.name + ' (from Creative)');
-    } catch (e) {
-      result.procurementError = 'Creative request created, but the linked procurement item failed: ' + e.message;
-    }
-  }
-
-  // Creative → Social: when a creative request is for social media, create a
-  // linked post on the Social & Content board with the target post date. It
-  // starts in "Draft" (asset not made yet) and links back to this creative item
-  // so scheduling can click through to the finished asset once it's uploaded.
-  if (category === 'creative' && String(f.contentType || '').toLowerCase() === 'social media' && f.socialPostDate) {
-    try {
-      const creativeUrl = itemUrl(cfg.boardId, item.id);
-      const sf = {
-        team: f.team,
-        outlet: f.outlet,
-        area: f.area,
-        requesterEmail: f.email,
-        requestedCompletionDate: f.idealDueDate,
-        socialPostDate: f.socialPostDate,
-        launchImpact: f.launchImpact || 'unreviewed',
-        launchWorkstream: f.launchWorkstream,
-        launchPriority: f.launchPriority,
-        programItemId: f.programItemId,
-        programTitle: f.programTitle,
-        programUrl: f.programUrl,
-      };
-      assertCanonical(sf);
-      const childRequestId = childUuid(familyId, 'social');
-      const scv = {
-        [SOCIAL_BOARD.statusColumn]: { label: SOCIAL_BOARD.defaultStatus },
-        [SOCIAL_BOARD.postDateColumn]: { date: String(f.socialPostDate) },
-        [SOCIAL_BOARD.linkToCreativeCol]: { url: creativeUrl, text: 'Creative request' },
-      };
-      if (sf.outlet) scv[SOCIAL_BOARD.brandColumn] = { labels: [sf.outlet] };
-      if (sf.area) scv[SOCIAL_BOARD.areaColumn] = { labels: [sf.area] };
-      Object.assign(scv, integrationValues('social', SOCIAL_BOARD, sf, {
-        requestId: childRequestId, familyId, parentId: requestId, childType: 'social',
-        syncState: 'pending', createdAt, title: item.name, rawStatus: SOCIAL_BOARD.defaultStatus,
-      }));
-      let socialItem = await findItemByRequestId(SOCIAL_BOARD, 'social', childRequestId);
-      const socialWasExisting = Boolean(socialItem);
-      if (!socialItem) {
-        const sdata = await mondayQuery(
-          `mutation ($boardId: ID!, $groupId: String, $itemName: String!, $columnValues: JSON!) {
-             create_item (board_id: $boardId, group_id: $groupId, item_name: $itemName, column_values: $columnValues, create_labels_if_missing: true) { id name }
-           }`,
-          { boardId: String(SOCIAL_BOARD.boardId), groupId: SOCIAL_BOARD.group, itemName: item.name, columnValues: JSON.stringify(scv) }
-        );
-        socialItem = sdata.create_item;
-      }
-      const socialUrl = itemUrl(SOCIAL_BOARD.boardId, socialItem.id);
-      result.socialItemId = socialItem.id;
-      result.socialUrl = socialUrl;
-      result.socialRequestId = childRequestId;
-      // Clickable link on the creative item pointing to the social post.
-      try {
-        await mondayQuery(
-          `mutation ($b: ID!, $i: ID!, $cv: JSON!) { change_multiple_column_values (board_id: $b, item_id: $i, column_values: $cv) { id } }`,
-          { b: String(cfg.boardId), i: String(item.id), cv: JSON.stringify({ [CREATIVE_SOCIAL_LINK_COL]: { url: socialUrl, text: 'Social post' } }) }
-        );
-        result.socialLinked = true;
-      } catch (e) { result.socialLinkWarning = 'Items created; social link cell not set: ' + e.message; }
-      await updateIntegrationState('social', SOCIAL_BOARD, sf, socialItem, {
-        requestId: childRequestId, familyId, parentId: requestId, childType: 'social',
-        syncState: 'synced', createdAt, rawStatus: SOCIAL_BOARD.defaultStatus,
-      });
-      if (!socialWasExisting) await logAccess(f.email || 'unknown', 'Request submitted', 'Social & Content', socialItem.name + ' (from Creative)');
-    } catch (e) {
-      result.socialError = 'Creative request created, but the linked social post failed: ' + e.message;
-    }
-  }
-
-  const partial = Boolean(result.procurementError || result.socialError || result.linkWarning || result.socialLinkWarning);
+  const partial = Boolean(result.fileErrors && result.fileErrors.length);
   await updateIntegrationState(category, cfg, f, item, {
     requestId, familyId, parentId: null, syncState: partial ? 'partial' : 'synced',
-    syncErrorCode: partial ? 'GENERATED_CHILD_OR_LINK_PARTIAL' : null,
+    syncErrorCode: partial ? 'FILE_ATTACH_PARTIAL' : null,
     createdAt, rawStatus: cfg.defaultStatus || '',
   });
   result.syncState = partial ? 'partial' : 'synced';

@@ -34,7 +34,6 @@ const INTEGRATION_COLUMNS = {
   creative: { requestId: 'text_mmadsezq' },
   print: { requestId: 'text_mm5wt9p', familyId: 'text_mm5w7tar', parentId: 'text_mm5wx3fr', metadata: 'long_text_mm5w4dp2', sync: 'color_mm5w8yyk', impact: 'color_mm5whzzn', workstream: 'dropdown_mm5wj7fx', priority: 'dropdown_mm5wa0zf', outlet: 'dropdown_mm5w922e', liveDate: 'date_mm5w30md' },
   beo: { requestId: 'text_mm5wfkf9', familyId: 'text_mm5wdmv3', parentId: 'text_mm5w9y9t', metadata: 'long_text_mm5wzmnn', sync: 'color_mm5wpwz8', impact: 'color_mm5wsh2r', workstream: 'dropdown_mm5wrh1k', priority: 'dropdown_mm5wdebr', outlet: 'dropdown_mm5wky56', requestedDate: 'date_mm5w4zkh', liveDate: 'date_mm58gm0p' },
-  general: { requestId: 'text_mm5wn6sp', familyId: 'text_mm5wsfss', parentId: 'text_mm5wb7q0', metadata: 'long_text_mm5we3k5', sync: 'color_mm5wdpyy', impact: 'color_mm5wyv4t', workstream: 'dropdown_mm5wp336', priority: 'dropdown_mm5w4h88', outlet: 'dropdown_mm5wghtf', liveDate: 'date_mm5w8rdq' },
   business_card: { requestId: 'text_mm5w38ws', familyId: 'text_mm5wm72t', parentId: 'text_mm5w2797', metadata: 'long_text_mm5wtpet', sync: 'color_mm5wwpwt', impact: 'color_mm5wdwwa', workstream: 'dropdown_mm5wbd8f', priority: 'dropdown_mm5wspg8', outlet: 'dropdown_mm5wktj5', liveDate: 'date_mm5wghs9', team: 'dropdown_mm5wjexh', requestedDate: 'date_mm5wv528' },
   social: { requestId: 'text_mm5w82sv', familyId: 'text_mm5wqjed', parentId: 'text_mm5wza5g', metadata: 'long_text_mm5w1sxt', sync: 'color_mm5wryye' },
 };
@@ -197,29 +196,6 @@ const BOARDS = {
       { key: 'miscServices', column: 'long_text0d1ov59a', kind: 'long_text' },
     ],
   },
-  general: {
-    label: 'General Request',
-    boardId: 18416054434, // "Other/General Requests"
-    group: 'group_mm3z5m3y', // "New Requests"
-    statusColumn: 'color_mm3ztet1',
-    defaultStatus: 'New Request',
-    emailColumn: 'email_mm58xcf0',    // Requester Email (added for the Hub)
-    emailFieldKey: 'requesterEmail',
-    dateColumn: 'date_mm3z4zk3',       // existing Due Date
-    teamColumn: 'dropdown_mm58xgxs',  // Team (added for the Hub)
-    tableColumns: ['color_mm3ztet1', 'dropdown_mm58xgxs', 'email_mm58xcf0', 'date_mm3z4zk3'],
-    fields: [
-      { key: 'name', column: 'name', kind: 'name' },
-      { key: 'team', column: 'dropdown_mm58xgxs', kind: 'dropdown' },
-      { key: 'requesterEmail', column: 'email_mm58xcf0', kind: 'email' },
-      { key: 'ccEmail', column: 'email_mm58f1rj', kind: 'email' },   // "Also Notify" — optional extra recipient
-      { key: 'details', column: 'long_text_mm3z4q79', kind: 'long_text' },  // existing Description
-      { key: 'dueDate', column: 'date_mm3z4zk3', kind: 'date' },
-      { key: 'outlet', column: 'dropdown_mm5wghtf', kind: 'dropdown' },
-      { key: 'area', column: 'dropdown_mm5zr4wf', kind: 'dropdown' },
-      { key: 'liveOrOnPropertyDate', column: 'date_mm5w8rdq', kind: 'date' },
-    ],
-  },
 };
 
 // Print per-outlet quantity mapping. On a Menus request each chosen outlet gets
@@ -278,8 +254,7 @@ const REQUESTED_DATE_FIELD = {
   uniform: 'dueDate',
   creative: 'idealDueDate',
   print: 'neededBy',
-  beo: 'requestedCompletionDate',
-  general: 'dueDate',
+  beo: 'eventDate',
   businesscard: 'requestedCompletionDate',
 };
 
@@ -446,7 +421,6 @@ const STATUS_NORMALIZATION = {
   creative: { 'Not started': 'new', Waiting: 'waiting', 'Ready to start': 'planned', 'Working on it': 'in_progress', 'Ready for Libby': 'waiting', 'Ready for Eddie': 'waiting', Stuck: 'blocked', 'On hold': 'waiting', Done: 'complete' },
   print: { New: 'new', 'In Progress': 'in_progress', Printed: 'complete' },
   beo: { '': 'new', 'Working on it': 'in_progress', Stuck: 'blocked', Done: 'complete' },
-  general: { 'New Request': 'new', 'In Progress': 'in_progress', 'In Review': 'waiting', 'On Hold': 'waiting', Completed: 'complete', Cancelled: 'cancelled' },
   business_card: { 'Incoming responses': 'new', Complete: 'complete' },
   social: { Draft: 'planned' },
 };
@@ -509,7 +483,7 @@ function validateProcurementEstimate(estimateBasis, workingCostEstimate) {
 // Area is the field the Launch Hub groups on, so it is required everywhere a
 // requester can file. BEO is deliberately excluded — that board is event-driven
 // and Libby asked to keep it out of the area model for now.
-const AREA_REQUIRED_CATEGORIES = new Set(['procurement', 'uniform', 'creative', 'print', 'general']);
+const AREA_REQUIRED_CATEGORIES = new Set(['procurement', 'uniform', 'creative', 'print']);
 
 function validateCreationFields(category, fields) {
   const missing = [];
@@ -530,8 +504,7 @@ function validateCreationFields(category, fields) {
     const budget = Number(fields.estimatedBudget);
     if (!Number.isFinite(budget) || budget < 0) throw badRequest('Estimated budget must be a valid non-negative amount.');
   }
-  if (category === 'procurement') {
-    if (!fields.procurementOwnerId) missing.push('procurement owner');
+  if (category === 'procurement' && String(fields.estimateBasis || '').trim()) {
     validateProcurementEstimate(fields.estimateBasis, fields.workingCostEstimate);
   }
   if (missing.length) throw badRequest(`Missing required integration field(s): ${missing.join(', ')}.`);
@@ -545,7 +518,7 @@ function statusFor(category, rawStatus) {
 function requestedDateFor(category, fields) {
   const key = {
     procurement: 'dueDate', uniform: 'dueDate', creative: 'idealDueDate',
-    print: 'neededBy', beo: 'requestedCompletionDate', general: 'dueDate',
+    print: 'neededBy', beo: 'eventDate',
     business_card: 'requestedCompletionDate', social: 'requestedCompletionDate',
   }[category];
   return key ? (fields[key] || null) : null;
@@ -1141,9 +1114,11 @@ async function createRoutedRequest({ category, fields, role, authEmail }) {
   const createsProcurement = category === 'procurement';
   if (createsProcurement) {
     const ownerId = String(f.procurementOwnerId || '').trim();
-    const owners = await listProcurementOwners();
-    if (!owners.some((owner) => owner.id === ownerId)) {
-      throw badRequest('Choose a current Procurement Owner from the list.');
+    if (ownerId) {
+      const owners = await listProcurementOwners();
+      if (!owners.some((owner) => owner.id === ownerId)) {
+        throw badRequest('Choose a current Procurement Owner from the list.');
+      }
     }
     // Intake owns the required need-on-property date. Sourcing owns the later
     // order-by and expected-delivery dates.

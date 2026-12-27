@@ -423,7 +423,7 @@ const STATUS_NORMALIZATION = {
   procurement: { 'Not started': 'new', Waiting: 'waiting', 'Ready to start': 'planned', 'Working on it': 'in_progress', 'Ready for Libby': 'waiting', 'Ready for Eddie': 'waiting', Stuck: 'blocked', 'On hold': 'waiting', Done: 'complete' },
   uniform: { 'New Request': 'new', Sourcing: 'in_progress', Ordered: 'in_progress', 'In Transit': 'in_progress', Delivered: 'complete' },
   creative: { 'Not started': 'new', Waiting: 'waiting', 'Ready to start': 'planned', 'Working on it': 'in_progress', 'Ready for Libby': 'waiting', 'Ready for Eddie': 'waiting', Stuck: 'blocked', 'On hold': 'waiting', Done: 'complete' },
-  print: { 'Not started': 'new', Waiting: 'waiting', 'Ready to start': 'planned', 'Working on it': 'in_progress', 'Ready for Libby': 'waiting', 'Ready for Eddie': 'waiting', Stuck: 'blocked', 'On hold': 'waiting', 'Waiting on funding': 'waiting', Done: 'complete', New: 'new', 'In Progress': 'in_progress', Printed: 'complete' },
+  print: { 'Not started': 'new', Waiting: 'waiting', 'Ready to start': 'planned', 'Working on it': 'in_progress', 'Ready for Libby': 'waiting', 'Ready for Eddie': 'waiting', Stuck: 'blocked', 'On hold': 'waiting', 'Waiting on funding': 'waiting', Done: 'complete' },
   beo: { '': 'new', 'Working on it': 'in_progress', Stuck: 'blocked', Done: 'complete' },
   business_card: { 'Incoming responses': 'new', Complete: 'complete' },
   social: { Draft: 'planned' },

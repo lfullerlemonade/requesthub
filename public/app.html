@@ -426,14 +426,14 @@ const COLUMN_LABELS = {
   core_status: 'Status', dropdown_mmadteps: 'Team', core_area: 'Area', email_mmadvbvz: 'Requested By', dropdown_mmadz1va: 'Outlet', quantity: 'Quantity', budget: 'Est. Cost', order_stage: 'Order Stage', core_due: 'Due Date',
   color_mm3yma9j: 'Status', dropdown_mm3y16t7: 'Uniform Type', dropdown_mm57xa91: 'Team', email_mm57fky2: 'Requested By', numeric_mm3ygc6y: 'Quantity', date_mm3y77nq: 'Due Date',
   content_type: 'Content Type', dropdown_mmadstsj: 'Team', email_mmad5v90: 'Requested By',
-  color_mm57d28j: 'Status', color_mm57egma: 'Print Type', dropdown_mm57k4ha: 'Team', email_mm57r2z6: 'Requested By', dropdown_mm57yjtk: 'Outlet(s)', numeric_mm57rqaq: 'Quantity', date_mm57f4h4: 'Needed By',
+  color_mm57egma: 'Print Type', dropdown_mm57k4ha: 'Team', email_mm57r2z6: 'Requested By', dropdown_mm57yjtk: 'Outlet(s)', numeric_mm57rqaq: 'Quantity',
   color_mm09fjad: 'Status', dropdown_mm58q4be: 'Team', email_mm58rj16: 'Requested By', date_mm58gm0p: 'Event Date', multi_selectoxjp1hu4: 'Type of Event', short_textimp5o09l: 'Guest Count', short_textgjvu15x0: 'Location',
 };
 const STATUS_OPTIONS = {
   procurement: ['Not started','Waiting','Ready to start','Working on it','Ready for Libby','Ready for Eddie','Stuck','On hold','Done'],
   uniform: ['New Request','Sourcing','Ordered','In Transit','Delivered'],
   creative: ['Not started','Waiting','Ready to start','Working on it','Ready for Libby','Ready for Eddie','Stuck','On hold','Done'],
-  print: ['New','In Progress','Printed'],
+  print: ['Not started','Waiting','Ready to start','Working on it','Ready for Libby','Ready for Eddie','Stuck','On hold','Done'],
   beo: ['Working on it','Done','Stuck'],
 };
 // Explicit per-category status colors. The old version colored by fuzzy keyword
@@ -473,9 +473,15 @@ const STATUS_COLORS = {
     'Done': { bg:'var(--green-bg)', fg:'var(--green)' },
   },
   print: {
-    'New': { bg:'var(--sand)', fg:'#7a6a2a' },
-    'In Progress': { bg:'#dcebf9', fg:'#006eb6' },
-    'Printed': { bg:'var(--green-bg)', fg:'var(--green)' },
+    'Not started': { bg:'#ececec', fg:'#5c5c5c' },
+    'Waiting': { bg:'var(--sand)', fg:'#7a6a2a' },
+    'Ready to start': { bg:'#d9f2ee', fg:'#157a6e' },
+    'Working on it': { bg:'#fbe0c2', fg:'#99560f' },
+    'Ready for Libby': { bg:'#e6eefc', fg:'#3d6395' },
+    'Ready for Eddie': { bg:'#dcebf9', fg:'#006eb6' },
+    'Stuck': { bg:'#fbe3e0', fg:'var(--red)' },
+    'On hold': { bg:'#fbe0ea', fg:'#a83368' },
+    'Done': { bg:'var(--green-bg)', fg:'var(--green)' },
   },
   beo: {
     'Working on it': { bg:'#dcebf9', fg:'#006eb6' },

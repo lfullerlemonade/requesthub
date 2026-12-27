@@ -356,11 +356,22 @@ const CATEGORIES = {
     { key: 'notes', label: 'Notes', type: 'textarea', full: true },
   ] },
   creative: { label: 'Creative', fields: [
-    { key: 'contentType', label: 'Content Type', type: 'select', options: ['Graphic Design','Photography','Videography','Social Media','Business Card','Copywriting','Deck','Other'] },
+    { key: 'contentType', label: 'Content Type', type: 'select', options: ['Graphic Design','Property / Place Design','Photography','Videography','Social Media','Business Card','Copywriting','Deck','Other'] },
     { key: 'name', label: 'Project Name', type: 'text', required: true, hideIf: { field: 'contentType', equals: 'Business Card' } },
     { key: 'team', label: 'Team', type: 'select', options: TEAMS, required: true, hideIf: { field: 'contentType', equals: 'Business Card' } },
     { key: 'area', label: 'Area / Department', type: 'select', options: AREAS, required: true, hideIf: { field: 'contentType', equals: 'Business Card' } },
     { key: 'socialPostDate', label: 'Date to Post', type: 'date', showIf: { field: 'contentType', equals: 'Social Media' }, required: true },
+    // Photography and Videography: the server has required these two since
+    // 58ca9aa, but the form never collected them, so either option returned a
+    // 400 on submit. Options must stay in step with the allowed list in
+    // validateCreationFields. Both fold into Notes via the creative notesFold.
+    { key: 'intendedUsage', label: 'Where will this be used?', type: 'checkboxes', required: true,
+      options: ['Website','Organic Social','Paid Social / Advertising','Email','Print','PR / Press','On Property','Other'],
+      showIf: { field: 'contentType', equalsAny: ['Photography','Videography'] } },
+    { key: 'estimatedBudget', label: 'Estimated Budget ($)', type: 'number', required: true,
+      showIf: { field: 'contentType', equalsAny: ['Photography','Videography'] } },
+    { key: 'photographerVideographer', label: 'Photographer / Videographer (optional)', type: 'text',
+      showIf: { field: 'contentType', equalsAny: ['Photography','Videography'] } },
     { key: 'cardholderName', label: 'Full Name (as printed on the card)', type: 'text', showIf: { field: 'contentType', equals: 'Business Card' }, required: true },
     { key: 'personRequesting', label: 'Person Requesting', type: 'text', showIf: { field: 'contentType', equals: 'Business Card' }, required: true },
     { key: 'jobTitle', label: 'Job Title', type: 'text', showIf: { field: 'contentType', equals: 'Business Card' }, required: true },
@@ -736,6 +747,11 @@ function fieldControl(f) {
   if (f.type === 'outletqty') return '<div class="outletqty">' + f.options.map(o =>
     '<div class="oq-row"><label class="check oq-name"><input type="checkbox" data-oq-check="'+esc(o)+'" /> '+esc(o)+'</label>'
     + '<input type="number" min="1" step="1" inputmode="numeric" data-oq-qty="'+esc(o)+'" placeholder="Qty" class="oq-qty" /></div>').join('') + '</div>';
+  // No name= and no required= on purpose: the collector reads these via
+  // data-cb, and native required on a checkbox would demand that ONE specific
+  // box be ticked. The "pick at least one" rule is enforced in JS below.
+  if (f.type === 'checkboxes') return '<div class="checkgroup" style="display:flex;flex-wrap:wrap;gap:7px 18px;">' + f.options.map(o =>
+    '<label class="check"><input type="checkbox" data-cb="'+f.key+'" value="'+esc(o)+'" /> '+esc(o)+'</label>').join('') + '</div>';
   if (f.type === 'file') return '<input type="file" name="'+f.key+'" multiple />';
   if (f.type === 'textarea') return '<textarea name="'+f.key+'"'+req+'></textarea>';
   return '<input type="'+f.type+'" name="'+f.key+'"'+req+' />';
@@ -745,9 +761,17 @@ function renderForm() {
   let html = '<div class="grid2">';
   if (cfg.note) html += '<div style="grid-column:1 / -1; background:var(--sand); border:1px solid var(--line-2); border-radius:9px; padding:11px 14px; font-size:12.5px; color:#7a6a2a; margin-bottom:4px;">'+esc(cfg.note)+'</div>';
   cfg.fields.forEach(f => {
-    const full = f.full || f.type === 'textarea' || f.type === 'outletqty';
+    const full = f.full || f.type === 'textarea' || f.type === 'outletqty' || f.type === 'checkboxes';
     const wrapStyle = (full ? 'grid-column:1 / -1;' : '') + (f.showIf ? 'display:none;' : '');
-    let cond = f.showIf ? ' data-showif-field="'+f.showIf.field+'" data-showif-eq="'+esc(f.showIf.equals)+'"' : '';
+    // equalsAny shows one field for several values of the controlling select
+    // (Photography OR Videography). Pipe-joined; no option contains a pipe.
+    let cond = '';
+    if (f.showIf) {
+      cond += ' data-showif-field="'+f.showIf.field+'"';
+      cond += f.showIf.equalsAny
+        ? ' data-showif-any="'+esc(f.showIf.equalsAny.join('|'))+'"'
+        : ' data-showif-eq="'+esc(f.showIf.equals)+'"';
+    }
     if (f.hideIf) cond += ' data-hideif-field="'+f.hideIf.field+'" data-hideif-eq="'+esc(f.hideIf.equals)+'"';
     html += '<div class="field" data-key="'+f.key+'"'+cond+' style="'+wrapStyle+'"><label>'+esc(f.label)+(f.required?' <span class="req">*</span>':'')+'</label>'+fieldControl(f)+'</div>';
   });
@@ -773,7 +797,11 @@ function applyConditions() {
   form.querySelectorAll('.field[data-showif-field], .field[data-hideif-field]').forEach(el => {
     let show = true;
     const sf = el.getAttribute('data-showif-field');
-    if (sf) { const c = form.querySelector('[name="'+sf+'"]'); show = show && !!(c && c.value === el.getAttribute('data-showif-eq')); }
+    if (sf) {
+      const c = form.querySelector('[name="'+sf+'"]');
+      const any = el.getAttribute('data-showif-any');
+      show = show && !!(c && (any ? any.split('|').includes(c.value) : c.value === el.getAttribute('data-showif-eq')));
+    }
     const hf = el.getAttribute('data-hideif-field');
     if (hf) { const c = form.querySelector('[name="'+hf+'"]'); show = show && !(c && c.value === el.getAttribute('data-hideif-eq')); }
     el.style.display = show ? '' : 'none';
@@ -819,6 +847,9 @@ document.getElementById('request-form').addEventListener('submit', async (e) => 
         else if (qty !== '' && Number(qty) > 0) oq[outlet] = qty;
       });
       if (Object.keys(oq).length) fields[f.key] = oq;
+    } else if (f.type === 'checkboxes') {
+      const picked = [...wrap.querySelectorAll('[data-cb]:checked')].map(c => c.value);
+      if (picked.length) fields[f.key] = picked;
     } else if (f.type === 'file') { /* handled after validation (async read) */
     } else { const el = wrap.querySelector('[name="'+f.key+'"]'); if (el && String(el.value).trim() !== '') fields[f.key] = el.value; }
   });

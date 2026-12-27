@@ -139,13 +139,17 @@ const BOARDS = {
     label: 'Print',
     boardId: 18421786829, // "Print Requests"
     group: null,
-    statusColumn: 'color_mm57d28j',
-    defaultStatus: 'New',
+    // Print was brought onto the shared core_* column contract on 2026-12-27 so
+    // it shows up on the cross-board dashboards alongside the other NEW_ boards.
+    // The original Status / Needed By / Area columns are still on the board and
+    // still hold the pre-migration values, but nothing writes to them any more.
+    statusColumn: 'core_status',
+    defaultStatus: 'Not started',
     emailColumn: 'email_mm57r2z6',
     emailFieldKey: 'requesterEmail',
-    dateColumn: 'date_mm57f4h4',
+    dateColumn: 'core_due',
     teamColumn: 'dropdown_mm57k4ha',
-    tableColumns: ['color_mm57d28j', 'color_mm57egma', 'dropdown_mm57k4ha', 'email_mm57r2z6', 'dropdown_mm57yjtk', 'numeric_mm57rqaq', 'date_mm57f4h4'],
+    tableColumns: ['core_status', 'color_mm57egma', 'dropdown_mm57k4ha', 'core_area', 'email_mm57r2z6', 'dropdown_mm57yjtk', 'numeric_mm57rqaq', 'core_due'],
     fields: [
       { key: 'name', column: 'name', kind: 'name' },
       { key: 'printType', column: 'color_mm57egma', kind: 'status' },         // Menus / Other
@@ -157,9 +161,9 @@ const BOARDS = {
       { key: 'ccEmail', column: 'email_mm579cnx', kind: 'email' },   // "Also Notify" — optional extra recipient
       { key: 'team', column: 'dropdown_mm57k4ha', kind: 'dropdown' },
       { key: 'outlet', column: 'dropdown_mm5w922e', kind: 'dropdown' },
-      { key: 'area', column: 'dropdown_mm5z3hjy', kind: 'dropdown' },
+      { key: 'area', column: 'core_area', kind: 'dropdown' },
       { key: 'liveOrOnPropertyDate', column: 'date_mm5w30md', kind: 'date' },
-      { key: 'neededBy', column: 'date_mm57f4h4', kind: 'date' },
+      { key: 'neededBy', column: 'core_due', kind: 'date' },
     ],
   },
   beo: {
@@ -419,7 +423,7 @@ const STATUS_NORMALIZATION = {
   procurement: { 'Not started': 'new', Waiting: 'waiting', 'Ready to start': 'planned', 'Working on it': 'in_progress', 'Ready for Libby': 'waiting', 'Ready for Eddie': 'waiting', Stuck: 'blocked', 'On hold': 'waiting', Done: 'complete' },
   uniform: { 'New Request': 'new', Sourcing: 'in_progress', Ordered: 'in_progress', 'In Transit': 'in_progress', Delivered: 'complete' },
   creative: { 'Not started': 'new', Waiting: 'waiting', 'Ready to start': 'planned', 'Working on it': 'in_progress', 'Ready for Libby': 'waiting', 'Ready for Eddie': 'waiting', Stuck: 'blocked', 'On hold': 'waiting', Done: 'complete' },
-  print: { New: 'new', 'In Progress': 'in_progress', Printed: 'complete' },
+  print: { 'Not started': 'new', Waiting: 'waiting', 'Ready to start': 'planned', 'Working on it': 'in_progress', 'Ready for Libby': 'waiting', 'Ready for Eddie': 'waiting', Stuck: 'blocked', 'On hold': 'waiting', 'Waiting on funding': 'waiting', Done: 'complete', New: 'new', 'In Progress': 'in_progress', Printed: 'complete' },
   beo: { '': 'new', 'Working on it': 'in_progress', Stuck: 'blocked', Done: 'complete' },
   business_card: { 'Incoming responses': 'new', Complete: 'complete' },
   social: { Draft: 'planned' },

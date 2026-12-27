@@ -433,7 +433,7 @@ const STATUS_OPTIONS = {
   procurement: ['Not started','Waiting','Ready to start','Working on it','Ready for Libby','Ready for Eddie','Stuck','On hold','Done'],
   uniform: ['New Request','Sourcing','Ordered','In Transit','Delivered'],
   creative: ['Not started','Waiting','Ready to start','Working on it','Ready for Libby','Ready for Eddie','Stuck','On hold','Done'],
-  print: ['New','In Progress','Printed'],
+  print: ['Not started','Waiting','Ready to start','Working on it','Ready for Libby','Ready for Eddie','Stuck','On hold','Done'],
   beo: ['Working on it','Done','Stuck'],
 };
 // Explicit per-category status colors. The old version colored by fuzzy keyword
@@ -473,6 +473,16 @@ const STATUS_COLORS = {
     'Done': { bg:'var(--green-bg)', fg:'var(--green)' },
   },
   print: {
+    'Not started': { bg:'#ececec', fg:'#5c5c5c' },
+    'Waiting': { bg:'var(--sand)', fg:'#7a6a2a' },
+    'Ready to start': { bg:'#d9f2ee', fg:'#157a6e' },
+    'Working on it': { bg:'#fbe0c2', fg:'#99560f' },
+    'Ready for Libby': { bg:'#e6eefc', fg:'#3d6395' },
+    'Ready for Eddie': { bg:'#dcebf9', fg:'#006eb6' },
+    'Stuck': { bg:'#fbe3e0', fg:'var(--red)' },
+    'On hold': { bg:'#fbe0ea', fg:'#a83368' },
+    'Done': { bg:'var(--green-bg)', fg:'var(--green)' },
+    // Pre-migration labels, kept so historical items still render a pill.
     'New': { bg:'var(--sand)', fg:'#7a6a2a' },
     'In Progress': { bg:'#dcebf9', fg:'#006eb6' },
     'Printed': { bg:'var(--green-bg)', fg:'var(--green)' },
